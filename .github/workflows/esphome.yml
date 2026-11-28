@@ -93,7 +93,7 @@ jobs:
 
       - name: Compile Room ESP32 Firmware
         run: |
-          for room in living bedroom office kids-1 kids-2; do
+          for room in living bedroom office kids-1 kids-2 403366; do
             config="esphome/htram-${room}.yaml"
             uv run esphome compile "$config"
             bin_path="esphome/.esphome/build/htram-${room}/build/firmware.ota.bin"
@@ -176,6 +176,9 @@ jobs:
             htram-kids-2.bin \
             htram-kids-2.bin.md5 \
             htram-kids-2.bin.sha256 \
+            htram-403366.bin \
+            htram-403366.bin.md5 \
+            htram-403366.bin.sha256 \
             gd32_firmware.bin \
             gd32_firmware.bin.md5 \
             gd32_firmware.bin.sha256 \

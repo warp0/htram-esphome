@@ -22,6 +22,7 @@ CONFIG_FILES = [
     "esphome/htram-office.yaml",
     "esphome/htram-kids-1.yaml",
     "esphome/htram-kids-2.yaml",
+    "esphome/htram-403366.yaml",
 ]
 
 
@@ -67,3 +68,22 @@ def test_standalone_dashboard_excludes_minute_of_silence():
     assert "alert: !include features/alert.yaml" in config
     assert "alarm: !include features/alarm.yaml" in config
     assert "silence: !include" not in config
+
+
+def test_403366_inherits_kids_1_with_its_own_identity():
+    config = (REPO_ROOT / "esphome" / "htram-403366.yaml").read_text(encoding="utf-8")
+    assert "name: htram-403366" in config
+    assert 'ota_firmware_asset: "htram-403366.bin"' in config
+    assert "room: !include htram-kids-1.yaml" in config
+
+
+def test_offline_status_assets_use_the_pocket_coordinates():
+    config = (REPO_ROOT / "esphome" / "core-ui.yaml").read_text(encoding="utf-8")
+    assert 'pocket_status_x: "180"' in config
+    assert 'pocket_status_y: "76"' in config
+    assert "x: ${pocket_status_x}" in config
+    assert "y: ${pocket_status_y}" in config
+    assert "id(htram_core)->send_draw_cached_asset(" in config
+    assert "id(htram_core)->send_clear_cached_asset(" in config
+    assert config.count("${pocket_status_x}, ${pocket_status_y}") >= 5
+    assert "16, 12" not in config

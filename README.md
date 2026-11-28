@@ -73,7 +73,9 @@ uv run esphome run esphome/htram.yaml
 For a room-specific build, use one of:
 `esphome/htram-living.yaml`, `esphome/htram-bedroom.yaml`,
 `esphome/htram-office.yaml`, `esphome/htram-kids-1.yaml`, or
-`esphome/htram-kids-2.yaml`. GitHub Releases publish a matching
+`esphome/htram-kids-2.yaml`. The `esphome/htram-403366.yaml` profile
+inherits the kids' room 1 configuration with its own device identity.
+GitHub Releases publish a matching
 `htram-<room>.bin` for each profile so one-click OTA preserves its room identity.
 
 To preview the room dashboard without an ESP32 or Pico, install Docker and run

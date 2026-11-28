@@ -1,0 +1,8 @@
+# HTRAM 403366 — профіль на основі Дитячої 1
+substitutions:
+  name: htram-403366
+  friendly_name: "HTRAM 403366"
+  ota_firmware_asset: "htram-403366.bin"
+
+packages:
+  room: !include htram-kids-1.yaml

@@ -5,6 +5,8 @@ substitutions:
   ap_flip_interval: "7s"
   dashboard_mode: "false"
   hide_clock_chrome: "false"
+  pocket_status_x: "180"
+  pocket_status_y: "76"
 
 esphome:
   includes:
@@ -153,10 +155,12 @@ script:
     mode: restart
     then:
       - lambda: |-
-          if (id(htram_arbiter_hub)->get_screen_mode() == 0 && id(face_state) == 0 && !id(slot_hold)) {
+          if (id(htram_arbiter_hub)->get_screen_mode() == 0 &&
+              id(face_state) >= 0 && id(face_state) <= 2 && !id(slot_hold)) {
             if (id(pocket_warn_asset) >= 0) {
               id(htram_core)->send_draw_cached_asset(
-                  (uint16_t) id(pocket_warn_asset), 16, 12, Color(0xFF, 0x9E, 0x3D), Color(0, 0, 0), 1);
+                  (uint16_t) id(pocket_warn_asset), ${pocket_status_x}, ${pocket_status_y},
+                  Color(0xFF, 0x9E, 0x3D), Color(0, 0, 0), 1);
             }
           }
 
@@ -176,7 +180,8 @@ script:
           id(htram_arbiter_hub)->request_screen(3, "overlay");
           id(face_state) = -1;
           if (id(pocket_warn_asset) >= 0) {
-            id(htram_core)->send_clear_cached_asset((uint16_t) id(pocket_warn_asset), 16, 12);
+            id(htram_core)->send_clear_cached_asset(
+                (uint16_t) id(pocket_warn_asset), ${pocket_status_x}, ${pocket_status_y});
             id(pocket_warn_asset) = -1;
           }
           std::string s = esphome::get_mac_address().substr(6);
@@ -261,9 +266,11 @@ script:
           if (want == prev_face) return;
           id(face_state) = want;
           if (want != 0 && id(pocket_warn_asset) >= 0) {
-            id(htram_core)->send_clear_cached_asset((uint16_t) id(pocket_warn_asset), 16, 12);
+            id(htram_core)->send_clear_cached_asset(
+                (uint16_t) id(pocket_warn_asset), ${pocket_status_x}, ${pocket_status_y});
             id(pocket_warn_asset) = -1;
           }
+          id(refresh_pocket).execute();
           if (prev_face == 4 && want != 4) {
             lv_obj_invalidate(id(ui_root));
           }
@@ -470,9 +477,11 @@ script:
     mode: restart
     then:
       - lambda: |-
-          if (id(htram_arbiter_hub)->get_screen_mode() != 0 || id(face_state) != 0 || id(slot_hold)) {
+          if (id(htram_arbiter_hub)->get_screen_mode() != 0 ||
+              id(face_state) < 0 || id(face_state) > 2 || id(slot_hold)) {
             if (id(pocket_warn_asset) >= 0) {
-              id(htram_core)->send_clear_cached_asset((uint16_t) id(pocket_warn_asset), 16, 12);
+              id(htram_core)->send_clear_cached_asset(
+                  (uint16_t) id(pocket_warn_asset), ${pocket_status_x}, ${pocket_status_y});
               id(pocket_warn_asset) = -1;
             }
             return;
@@ -508,12 +517,14 @@ script:
 
           if (want_asset != id(pocket_warn_asset)) {
             if (id(pocket_warn_asset) >= 0) {
-              id(htram_core)->send_clear_cached_asset((uint16_t) id(pocket_warn_asset), 16, 12);
+              id(htram_core)->send_clear_cached_asset(
+                  (uint16_t) id(pocket_warn_asset), ${pocket_status_x}, ${pocket_status_y});
             }
             id(pocket_warn_asset) = want_asset;
             if (want_asset >= 0) {
               id(htram_core)->send_draw_cached_asset(
-                  (uint16_t) want_asset, 16, 12, Color(0xFF, 0x9E, 0x3D), Color(0, 0, 0), 1);
+                  (uint16_t) want_asset, ${pocket_status_x}, ${pocket_status_y},
+                  Color(0xFF, 0x9E, 0x3D), Color(0, 0, 0), 1);
             }
           }
 
@@ -811,8 +822,8 @@ lvgl:
           - label:
               id: ui_pocket
               align: top_left
-              x: 16
-              y: 12
+              x: ${pocket_status_x}
+              y: ${pocket_status_y}
               text_font: font_slot
               text_color: 0xFF9E3D
               text: ""

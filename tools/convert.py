@@ -564,22 +564,26 @@ def dump_sidecar(path: Path) -> Path:
     return path.with_suffix(".json")
 
 
-def dump_provenance(img: bytes) -> dict | None:
-    """Find the archived record for this exact image, matched by content."""
+def dump_provenance(img: bytes, uid: str | None = None) -> dict | None:
+    """Find an archived record by content, preferring the connected device."""
     if not FACTORY_DIR.is_dir():
         return None
     digest = hashlib.sha256(img).hexdigest()
+    first_match = None
     for side in sorted(FACTORY_DIR.glob("*.json")):
         try:
             meta = json.loads(side.read_text(encoding="utf-8"))
         except (OSError, ValueError):
             continue
         if meta.get("sha256") == digest:
-            return meta
-    return None
+            if uid and meta.get("uid") == uid:
+                return meta
+            if first_match is None:
+                first_match = meta
+    return first_match
 
 
-def dump_state() -> tuple[str, str]:
+def dump_state(*, check_provenance: bool = True) -> tuple[str, str]:
     """Structural sanity, not just existence: a truncated dump is not a rollback."""
     if not FACTORY_IMAGE.exists():
         return NO, "нема tools/swd/gd32_flash.bin"
@@ -594,10 +598,10 @@ def dump_state() -> tuple[str, str]:
         return NO, f"початковий SP=0x{sp:08X} поза SRAM — це не образ GD32"
     if not (0x08000000 <= pc < 0x08010000 and pc & 1):
         return NO, f"вектор скидання 0x{pc:08X} невалідний"
-    meta = dump_provenance(img)
+    here = device_uid() if check_provenance else None
+    meta = dump_provenance(img, here) if check_provenance else None
     if meta:
         owner = meta.get("uid") or meta.get("label") or "?"
-        here = device_uid()
         if meta.get("uid") and here and meta.get("uid") != here:
             return NO, f"ВІД ІНШОГО ПРИСТРОЮ (знято з {owner}, а на стенді {here})"
         return OK, f"64 КБ, SP=0x{sp:08X}, знято {meta.get('taken', '?')} з {owner}"
@@ -1058,7 +1062,7 @@ def stage_dump(args) -> int:
     st, note = dump_state()
 
     if st == OK:
-        meta = dump_provenance(FACTORY_IMAGE.read_bytes()) or {}
+        meta = dump_provenance(FACTORY_IMAGE.read_bytes(), uid) or {}
         known = meta.get("uid")
         if uid and known and uid == known:
             say("dump", f"образ саме цього пристрою вже знято ({note})")
@@ -1094,7 +1098,7 @@ def stage_dump(args) -> int:
         say("dump", "зняття дампа по SWD не вдалося")
         return 1
 
-    st, note = dump_state()
+    st, note = dump_state(check_provenance=False)
     if st != OK:
         say("dump", f"результат: {note}")
         return 1
@@ -1128,7 +1132,7 @@ def stage_unlock(args) -> int:
         return 1
 
     uid = device_uid()
-    meta = dump_provenance(FACTORY_IMAGE.read_bytes()) or {}
+    meta = dump_provenance(FACTORY_IMAGE.read_bytes(), uid) or {}
     known = meta.get("uid")
     if uid and known:
         if uid != known:
