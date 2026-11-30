@@ -8,9 +8,11 @@ The bundled font files and their licences:
 | `DejaVuSans-ExtraLight.ttf` | [DejaVu](https://dejavu-fonts.github.io/) | Bitstream Vera — [`LICENSE-DejaVu.txt`](LICENSE-DejaVu.txt) |
 | `DejaVuSans-ExtraLight-Oblique.ttf` | generated here from the file above | Bitstream Vera, same file |
 | `JetBrainsMono-Variable.ttf` | [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono) | SIL OFL 1.1 — [`LICENSE-JetBrainsMono-OFL.txt`](LICENSE-JetBrainsMono-OFL.txt) |
+| `BarlowCondensed-SemiBold.ttf` | [Barlow Condensed](https://github.com/google/fonts/tree/main/ofl/barlowcondensed) | SIL OFL 1.1 — [`LICENSE-BarlowCondensed-OFL.txt`](LICENSE-BarlowCondensed-OFL.txt) |
+| `InterVariable.ttf` | [Inter](https://github.com/google/fonts/tree/main/ofl/inter) | SIL OFL 1.1 — [`LICENSE-Inter-OFL.txt`](LICENSE-Inter-OFL.txt) |
 
-Both licences are permissive and both require that their notice travel with the
-font, which is what those two files are for. Keep them next to the `.ttf`s.
+The licence notices must travel with their bundled fonts. Keep each notice next
+to the corresponding font file.
 
 The oblique is the only font we modify. ESPHome renders fonts from the TTF at build
 time and LVGL cannot shear text, so a slanted clock needs a slanted file:

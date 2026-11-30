@@ -5,6 +5,7 @@ substitutions:
   area: "Дитяча 1"
   repo_url: "."
   dashboard_mode: "true"
+  dashboard_pixel: "true"
   hide_clock_chrome: "true"
   alert_icon_x: "184"
   alert_icon_y: "202"

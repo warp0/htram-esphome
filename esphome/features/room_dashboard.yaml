@@ -57,6 +57,26 @@ image:
     id: dashboard_battery
     type: BINARY
   - platform: file
+    file: "images/dashboard_pixel_alert_icon_mask.png"
+    id: dashboard_pixel_alert_icon
+    type: BINARY
+  - platform: file
+    file: "images/dashboard_pixel_drone_icon_mask.png"
+    id: dashboard_pixel_drone_icon
+    type: BINARY
+  - platform: file
+    file: "images/dashboard_pixel_missile_icon_mask.png"
+    id: dashboard_pixel_missile_icon
+    type: BINARY
+  - platform: file
+    file: "images/dashboard_pixel_wifi_mask.png"
+    id: dashboard_pixel_wifi
+    type: BINARY
+  - platform: file
+    file: "images/dashboard_pixel_battery_mask.png"
+    id: dashboard_pixel_battery
+    type: BINARY
+  - platform: file
     file: "images/dashboard_usb_mask.png"
     id: dashboard_usb
     type: BINARY
@@ -67,9 +87,16 @@ esphome:
       then:
         - lambda: |-
             if (${dashboard_mode} && id(face_state) == 0) {
-              lv_obj_remove_flag(id(ui_room_dashboard), LV_OBJ_FLAG_HIDDEN);
+              if (${dashboard_pixel}) {
+                lv_obj_add_flag(id(ui_room_dashboard), LV_OBJ_FLAG_HIDDEN);
+                lv_obj_remove_flag(id(ui_room_dashboard_pixel), LV_OBJ_FLAG_HIDDEN);
+              } else {
+                lv_obj_remove_flag(id(ui_room_dashboard), LV_OBJ_FLAG_HIDDEN);
+                lv_obj_add_flag(id(ui_room_dashboard_pixel), LV_OBJ_FLAG_HIDDEN);
+              }
             } else {
               lv_obj_add_flag(id(ui_room_dashboard), LV_OBJ_FLAG_HIDDEN);
+              lv_obj_add_flag(id(ui_room_dashboard_pixel), LV_OBJ_FLAG_HIDDEN);
             }
         - script.execute: initialize_room_dashboard
 
@@ -337,6 +364,152 @@ lvgl:
               text_font: font_dashboard_status
               text_color: ${dashboard_co2_green}
 
+    - obj:
+        id: ui_room_dashboard_pixel
+        align: center
+        width: 240
+        height: 240
+        bg_opa: TRANSP
+        border_width: 0
+        pad_all: 0
+        scrollable: false
+        clickable: false
+        hidden: true
+        widgets:
+          - image:
+              id: ui_dashboard_pixel_alert
+              align: top_left
+              x: 112
+              y: 9
+              src: dashboard_pixel_alert_icon
+              image_recolor: ${dashboard_co2_green}
+              image_recolor_opa: 100%
+          - image:
+              id: ui_dashboard_pixel_drone
+              align: top_left
+              x: 112
+              y: 10
+              src: dashboard_pixel_drone_icon
+              image_recolor: ${dashboard_co2_yellow}
+              image_recolor_opa: 100%
+              hidden: true
+          - image:
+              id: ui_dashboard_pixel_missile
+              align: top_left
+              x: 112
+              y: 8
+              src: dashboard_pixel_missile_icon
+              image_recolor: ${dashboard_co2_red}
+              image_recolor_opa: 100%
+              hidden: true
+          - image:
+              id: ui_dashboard_pixel_wifi
+              align: top_left
+              x: 179
+              y: 12
+              src: dashboard_pixel_wifi
+              image_recolor: 0xFFFFFF
+              image_recolor_opa: 100%
+          - image:
+              id: ui_dashboard_pixel_battery_frame
+              align: top_left
+              x: 208
+              y: 14
+              src: dashboard_pixel_battery
+              image_recolor: 0xFFFFFF
+              image_recolor_opa: 100%
+          - obj:
+              id: ui_dashboard_pixel_battery_fill
+              align: top_left
+              x: 211
+              y: 19
+              width: 0
+              height: 5
+              radius: 1
+              bg_color: 0xFFFFFF
+              bg_opa: cover
+              border_width: 0
+              pad_all: 0
+              scrollable: false
+              clickable: false
+          - label:
+              id: ui_dashboard_pixel_clock
+              align: top_left
+              x: 9
+              y: 10
+              width: 43
+              height: 20
+              text: "--:--"
+              text_font: font_dashboard_pixel_label
+              text_color: 0x647681
+              text_align: LEFT
+              long_mode: CLIP
+          - label:
+              id: ui_dashboard_pixel_co2_label
+              align: top_left
+              x: 190
+              y: 118
+              text: "CO2"
+              text_font: font_dashboard_pixel_co2_label
+              text_color: 0xFFFFFF
+          - label:
+              id: ui_dashboard_pixel_co2_value
+              align: top_left
+              x: 12
+              y: 51
+              width: 174
+              height: 110
+              text: "----"
+              text_font: font_dashboard_pixel_co2
+              text_color: 0xFFFFFF
+              text_align: CENTER
+              long_mode: CLIP
+          - label:
+              id: ui_dashboard_pixel_co2_unit
+              align: top_left
+              x: 190
+              y: 139
+              text: "ppm"
+              text_font: font_dashboard_pixel_ppm
+              text_color: 0xFFFFFF
+          - obj:
+              id: ui_dashboard_pixel_co2_bar
+              align: top_left
+              x: 27
+              y: 162
+              width: 144
+              height: 5
+              radius: 2
+              bg_color: ${dashboard_co2_green}
+              bg_opa: cover
+              border_width: 0
+              pad_all: 0
+              scrollable: false
+              clickable: false
+          - label:
+              id: ui_dashboard_pixel_temp
+              align: top_left
+              x: 9
+              y: 190
+              width: 118
+              height: 44
+              text: "--.-°"
+              text_font: font_dashboard_pixel_bottom
+              text_color: 0xFFFFFF
+              long_mode: CLIP
+          - label:
+              id: ui_dashboard_pixel_humidity
+              align: top_left
+              x: 146
+              y: 190
+              width: 86
+              height: 44
+              text: "--%"
+              text_font: font_dashboard_pixel_bottom
+              text_color: 0xFFFFFF
+              text_align: RIGHT
+              long_mode: CLIP
+
 script:
   - id: initialize_room_dashboard
     mode: restart
@@ -349,7 +522,13 @@ script:
                      id(htram_arbiter_hub)->get_screen_mode() == 0;
           then:
             - lambda: |-
-                lv_obj_remove_flag(id(ui_room_dashboard), LV_OBJ_FLAG_HIDDEN);
+                if (${dashboard_pixel}) {
+                  lv_obj_add_flag(id(ui_room_dashboard), LV_OBJ_FLAG_HIDDEN);
+                  lv_obj_remove_flag(id(ui_room_dashboard_pixel), LV_OBJ_FLAG_HIDDEN);
+                } else {
+                  lv_obj_remove_flag(id(ui_room_dashboard), LV_OBJ_FLAG_HIDDEN);
+                  lv_obj_add_flag(id(ui_room_dashboard_pixel), LV_OBJ_FLAG_HIDDEN);
+                }
                 lv_obj_invalidate(id(ui_root));
             - script.execute: refresh_room_dashboard
             - script.execute: refresh_room_dashboard_status
@@ -368,27 +547,55 @@ script:
             }
           };
 
+          auto now = id(ha_time).now();
+          if (!now.is_valid()) now = id(net_time).now();
+          if (!now.is_valid()) {
+            time_t epoch = ::time(nullptr);
+            if (epoch > 1700000000) now = esphome::ESPTime::from_epoch_local(epoch);
+          }
+          if (now.is_valid()) {
+            char clock_text[6];
+            snprintf(clock_text, sizeof(clock_text), "%02d:%02d", now.hour, now.minute);
+            set_text(id(ui_dashboard_pixel_clock), clock_text);
+            lv_obj_set_style_text_color(id(ui_dashboard_pixel_clock), lv_color_hex(0xFFFFFF),
+                                        LV_PART_MAIN);
+          } else {
+            set_text(id(ui_dashboard_pixel_clock), "--:--");
+            lv_obj_set_style_text_color(id(ui_dashboard_pixel_clock), lv_color_hex(0x647681),
+                                        LV_PART_MAIN);
+          }
+
           char value[24];
           if (isnan(id(sensor_temp).state)) {
             set_text(id(ui_dashboard_temp_value), "--.-°C");
+            set_text(id(ui_dashboard_pixel_temp), "--.-°");
           } else {
             snprintf(value, sizeof(value), "%.1f°C", id(sensor_temp).state);
             set_text(id(ui_dashboard_temp_value), value);
+            snprintf(value, sizeof(value), "%.1f°", id(sensor_temp).state);
+            set_text(id(ui_dashboard_pixel_temp), value);
           }
 
           if (isnan(id(sensor_hum).state)) {
             set_text(id(ui_dashboard_humidity_value), "--%");
+            set_text(id(ui_dashboard_pixel_humidity), "--%");
           } else {
             snprintf(value, sizeof(value), "%.0f%%", id(sensor_hum).state);
             set_text(id(ui_dashboard_humidity_value), value);
+            set_text(id(ui_dashboard_pixel_humidity), value);
           }
 
           if (isnan(id(sensor_co2).state)) {
             set_text(id(ui_dashboard_co2_value), "---- ppm");
+            set_text(id(ui_dashboard_pixel_co2_value), "----");
             lv_obj_set_style_image_recolor(id(ui_dashboard_co2_leaf),
                                            lv_color_hex(${dashboard_co2_green}), LV_PART_MAIN);
             lv_obj_set_style_text_color(id(ui_dashboard_co2_value),
                                         lv_color_hex(${dashboard_co2_green}), LV_PART_MAIN);
+            lv_obj_set_style_text_color(id(ui_dashboard_pixel_co2_value),
+                                        lv_color_hex(0xFFFFFF), LV_PART_MAIN);
+            lv_obj_set_style_bg_color(id(ui_dashboard_pixel_co2_bar),
+                                      lv_color_hex(${dashboard_co2_green}), LV_PART_MAIN);
           } else {
             const float ppm = id(sensor_co2).state;
             const float yellow = id(co2_thresh_yellow).state;
@@ -401,10 +608,16 @@ script:
             }
             snprintf(value, sizeof(value), "%.0f ppm", ppm);
             set_text(id(ui_dashboard_co2_value), value);
+            snprintf(value, sizeof(value), "%.0f", ppm);
+            set_text(id(ui_dashboard_pixel_co2_value), value);
             lv_obj_set_style_image_recolor(id(ui_dashboard_co2_leaf),
                                            lv_color_hex(color), LV_PART_MAIN);
             lv_obj_set_style_text_color(id(ui_dashboard_co2_value),
                                         lv_color_hex(color), LV_PART_MAIN);
+            lv_obj_set_style_text_color(id(ui_dashboard_pixel_co2_value),
+                                        lv_color_hex(0xFFFFFF), LV_PART_MAIN);
+            lv_obj_set_style_bg_color(id(ui_dashboard_pixel_co2_bar),
+                                      lv_color_hex(color), LV_PART_MAIN);
           }
 
   - id: !extend refresh_room_dashboard_status
@@ -445,6 +658,9 @@ script:
           lv_obj_set_style_image_recolor(id(ui_dashboard_wifi_icon),
                                          lv_color_hex(wifi_connected ? ${dashboard_co2_green} : inactive_color),
                                          LV_PART_MAIN);
+          lv_obj_set_style_image_recolor(id(ui_dashboard_pixel_wifi),
+                                         lv_color_hex(wifi_connected ? 0xFFFFFF : inactive_color),
+                                         LV_PART_MAIN);
           lv_obj_set_style_image_recolor(id(ui_dashboard_internet_icon),
                                          lv_color_hex(internet_connected ? ${dashboard_co2_green} : inactive_color),
                                          LV_PART_MAIN);
@@ -456,7 +672,10 @@ script:
                                          LV_PART_MAIN);
           if (isnan(battery_level)) {
             lv_obj_set_width(id(ui_dashboard_battery_fill), 0);
+            lv_obj_set_width(id(ui_dashboard_pixel_battery_fill), 0);
             lv_obj_set_style_image_recolor(id(ui_dashboard_battery_frame),
+                                           lv_color_hex(inactive_color), LV_PART_MAIN);
+            lv_obj_set_style_image_recolor(id(ui_dashboard_pixel_battery_frame),
                                            lv_color_hex(inactive_color), LV_PART_MAIN);
           } else {
             const float clamped_level = fminf(100.0f, fmaxf(0.0f, battery_level));
@@ -465,10 +684,16 @@ script:
                                                                     ${dashboard_co2_green});
             lv_obj_set_width(id(ui_dashboard_battery_fill),
                              (lv_coord_t) lroundf(13.0f * clamped_level / 100.0f));
+            lv_obj_set_width(id(ui_dashboard_pixel_battery_fill),
+                             (lv_coord_t) lroundf(12.0f * clamped_level / 100.0f));
             lv_obj_set_style_image_recolor(id(ui_dashboard_battery_frame),
                                            lv_color_hex(battery_color), LV_PART_MAIN);
+            lv_obj_set_style_image_recolor(id(ui_dashboard_pixel_battery_frame),
+                                           lv_color_hex(0xFFFFFF), LV_PART_MAIN);
             lv_obj_set_style_bg_color(id(ui_dashboard_battery_fill),
                                       lv_color_hex(battery_color), LV_PART_MAIN);
+            lv_obj_set_style_bg_color(id(ui_dashboard_pixel_battery_fill),
+                                      lv_color_hex(0xFFFFFF), LV_PART_MAIN);
           }
           lv_label_set_text(id(ui_dashboard_status), text);
           lv_obj_set_style_text_color(id(ui_dashboard_status), lv_color_hex(color), LV_PART_MAIN);
@@ -494,15 +719,49 @@ script:
             lv_obj_add_flag(id(ui_dashboard_missile_icon), LV_OBJ_FLAG_HIDDEN);
             lv_obj_add_flag(id(ui_dashboard_alert_icon), LV_OBJ_FLAG_HIDDEN);
           }
+          if (!active) {
+            lv_obj_remove_flag(id(ui_dashboard_pixel_alert), LV_OBJ_FLAG_HIDDEN);
+            lv_obj_add_flag(id(ui_dashboard_pixel_drone), LV_OBJ_FLAG_HIDDEN);
+            lv_obj_add_flag(id(ui_dashboard_pixel_missile), LV_OBJ_FLAG_HIDDEN);
+            lv_obj_set_style_image_recolor(id(ui_dashboard_pixel_alert),
+                                           lv_color_hex(jaam_connected ? ${dashboard_co2_green} : inactive_color),
+                                           LV_PART_MAIN);
+          } else if (uav_threat && !missile_threat) {
+            lv_obj_add_flag(id(ui_dashboard_pixel_alert), LV_OBJ_FLAG_HIDDEN);
+            lv_obj_remove_flag(id(ui_dashboard_pixel_drone), LV_OBJ_FLAG_HIDDEN);
+            lv_obj_add_flag(id(ui_dashboard_pixel_missile), LV_OBJ_FLAG_HIDDEN);
+            lv_obj_set_style_image_recolor(id(ui_dashboard_pixel_drone),
+                                           lv_color_hex(${dashboard_co2_yellow}), LV_PART_MAIN);
+          } else if (missile_threat) {
+            lv_obj_add_flag(id(ui_dashboard_pixel_alert), LV_OBJ_FLAG_HIDDEN);
+            lv_obj_add_flag(id(ui_dashboard_pixel_drone), LV_OBJ_FLAG_HIDDEN);
+            lv_obj_remove_flag(id(ui_dashboard_pixel_missile), LV_OBJ_FLAG_HIDDEN);
+            lv_obj_set_style_image_recolor(id(ui_dashboard_pixel_missile),
+                                           lv_color_hex(${dashboard_co2_red}), LV_PART_MAIN);
+          } else {
+            lv_obj_remove_flag(id(ui_dashboard_pixel_alert), LV_OBJ_FLAG_HIDDEN);
+            lv_obj_add_flag(id(ui_dashboard_pixel_drone), LV_OBJ_FLAG_HIDDEN);
+            lv_obj_add_flag(id(ui_dashboard_pixel_missile), LV_OBJ_FLAG_HIDDEN);
+            lv_obj_set_style_image_recolor(id(ui_dashboard_pixel_alert),
+                                           lv_color_hex(jaam_connected ? ${dashboard_co2_red} : inactive_color),
+                                           LV_PART_MAIN);
+          }
 
   - id: !extend on_face_changed
     then:
       - lambda: |-
           if (!${dashboard_mode}) return;
           if (face == 0) {
-            lv_obj_remove_flag(id(ui_room_dashboard), LV_OBJ_FLAG_HIDDEN);
+            if (${dashboard_pixel}) {
+              lv_obj_add_flag(id(ui_room_dashboard), LV_OBJ_FLAG_HIDDEN);
+              lv_obj_remove_flag(id(ui_room_dashboard_pixel), LV_OBJ_FLAG_HIDDEN);
+            } else {
+              lv_obj_remove_flag(id(ui_room_dashboard), LV_OBJ_FLAG_HIDDEN);
+              lv_obj_add_flag(id(ui_room_dashboard_pixel), LV_OBJ_FLAG_HIDDEN);
+            }
           } else {
             lv_obj_add_flag(id(ui_room_dashboard), LV_OBJ_FLAG_HIDDEN);
+            lv_obj_add_flag(id(ui_room_dashboard_pixel), LV_OBJ_FLAG_HIDDEN);
           }
           lv_obj_invalidate(id(ui_root));
       - script.execute: refresh_room_dashboard

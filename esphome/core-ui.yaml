@@ -4,6 +4,7 @@
 substitutions:
   ap_flip_interval: "7s"
   dashboard_mode: "false"
+  dashboard_pixel: "false"
   hide_clock_chrome: "false"
   pocket_status_x: "180"
   pocket_status_y: "76"
@@ -57,6 +58,36 @@ font:
     size: 24
     bpp: 4
     glyphs: " 0123456789-.°C%pm"
+
+  - file: "fonts/BarlowCondensed-SemiBold.ttf"
+    id: font_dashboard_pixel_co2
+    size: 104
+    bpp: 1
+    glyphs: "0123456789-"
+
+  - file: "fonts/BarlowCondensed-SemiBold.ttf"
+    id: font_dashboard_pixel_co2_label
+    size: 20
+    bpp: 1
+    glyphs: "CO2"
+
+  - file: "fonts/InterVariable.ttf"
+    id: font_dashboard_pixel_bottom
+    size: 32
+    bpp: 1
+    glyphs: "0123456789-.°%"
+
+  - file: "fonts/InterVariable.ttf"
+    id: font_dashboard_pixel_label
+    size: 16
+    bpp: 1
+    glyphs: "CO0123456789:-"
+
+  - file: "fonts/InterVariable.ttf"
+    id: font_dashboard_pixel_ppm
+    size: 20
+    bpp: 1
+    glyphs: "pm"
 
   - file: "fonts/JetBrainsMono-Variable.ttf"
     id: font_dashboard_label
@@ -163,6 +194,27 @@ script:
                   Color(0xFF, 0x9E, 0x3D), Color(0, 0, 0), 1);
             }
           }
+
+  - id: clear_pocket_warning
+    parameters:
+      asset_id: int
+    then:
+      - lambda: |-
+          if (asset_id < 0) return;
+          id(htram_core)->send_clear_cached_asset(
+              (uint16_t) asset_id, ${pocket_status_x}, ${pocket_status_y});
+          if (${dashboard_mode} &&
+              !${dashboard_pixel} &&
+              id(htram_arbiter_hub)->get_screen_mode() == 0 &&
+              id(face_state) == 0 && !id(slot_hold)) {
+            // Restore the card pixels directly; the hardware repaint can lag behind the clear.
+            id(htram_core)->send_clear_rect(
+                ${pocket_status_x}, ${pocket_status_y} + 3, 20, 1, 0x1946);
+            id(htram_core)->send_clear_rect(
+                ${pocket_status_x}, ${pocket_status_y} + 4, 20, 16, 0x0883);
+          }
+          lv_obj_invalidate(id(ui_root));
+          lv_refr_now(nullptr);
 
   # One caption line, three facts, rotating every 7 s.
   # Which unit am I looking at? Triple-click and the caption says so for a few
@@ -480,11 +532,9 @@ script:
           if (id(htram_arbiter_hub)->get_screen_mode() != 0 ||
               id(face_state) < 0 || id(face_state) > 2 || id(slot_hold)) {
             if (id(pocket_warn_asset) >= 0) {
-              id(htram_core)->send_clear_cached_asset(
-                  (uint16_t) id(pocket_warn_asset), ${pocket_status_x}, ${pocket_status_y});
+              const int old_asset = id(pocket_warn_asset);
               id(pocket_warn_asset) = -1;
-              lv_obj_invalidate(lv_screen_active());
-              lv_refr_now(nullptr);
+              id(clear_pocket_warning).execute(old_asset);
             }
             return;
           }
@@ -511,19 +561,17 @@ script:
                    id(sensor_batt_level).state, (int) warn, (int) on_batt);
 
           int want_asset = -1;
-          if (!net) {
+          if (!${dashboard_pixel} && !net) {
             want_asset = htram_gd32::ASSET_ID_NO_NET;
-          } else if (!have_time) {
+          } else if (!${dashboard_pixel} && !have_time) {
             want_asset = htram_gd32::ASSET_ID_NO_TIME;
           }
 
           if (want_asset != id(pocket_warn_asset)) {
             if (id(pocket_warn_asset) >= 0) {
-              id(htram_core)->send_clear_cached_asset(
-                  (uint16_t) id(pocket_warn_asset), ${pocket_status_x}, ${pocket_status_y});
+              const int old_asset = id(pocket_warn_asset);
               id(pocket_warn_asset) = want_asset;
-              lv_obj_invalidate(lv_screen_active());
-              lv_refr_now(nullptr);
+              id(clear_pocket_warning).execute(old_asset);
             } else {
               id(pocket_warn_asset) = want_asset;
               if (want_asset >= 0) {
