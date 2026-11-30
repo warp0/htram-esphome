@@ -483,6 +483,8 @@ script:
               id(htram_core)->send_clear_cached_asset(
                   (uint16_t) id(pocket_warn_asset), ${pocket_status_x}, ${pocket_status_y});
               id(pocket_warn_asset) = -1;
+              lv_obj_invalidate(lv_screen_active());
+              lv_refr_now(nullptr);
             }
             return;
           }
@@ -519,12 +521,16 @@ script:
             if (id(pocket_warn_asset) >= 0) {
               id(htram_core)->send_clear_cached_asset(
                   (uint16_t) id(pocket_warn_asset), ${pocket_status_x}, ${pocket_status_y});
-            }
-            id(pocket_warn_asset) = want_asset;
-            if (want_asset >= 0) {
-              id(htram_core)->send_draw_cached_asset(
-                  (uint16_t) want_asset, ${pocket_status_x}, ${pocket_status_y},
-                  Color(0xFF, 0x9E, 0x3D), Color(0, 0, 0), 1);
+              id(pocket_warn_asset) = want_asset;
+              lv_obj_invalidate(lv_screen_active());
+              lv_refr_now(nullptr);
+            } else {
+              id(pocket_warn_asset) = want_asset;
+              if (want_asset >= 0) {
+                id(htram_core)->send_draw_cached_asset(
+                    (uint16_t) want_asset, ${pocket_status_x}, ${pocket_status_y},
+                    Color(0xFF, 0x9E, 0x3D), Color(0, 0, 0), 1);
+              }
             }
           }
 
