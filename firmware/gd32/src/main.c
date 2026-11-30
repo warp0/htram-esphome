@@ -457,7 +457,7 @@ int main(void)
         /* CO2 is a Modbus exchange with per-byte timeouts, up to 300 ms on the
          * first byte -- past what the RX ring absorbs at 921600, so the ESP is
          * asked to hold the pixel stream across it. */
-        if (now - last_co2_ms >= 30000) {
+        if (now - last_co2_ms >= 10000) {
             last_co2_ms = now;
 
             protocol_send_flow(0);
@@ -473,8 +473,8 @@ int main(void)
             protocol_send_flow(1);
         }
 
-        /* Send Uplink Telemetry (every 30000ms) */
-        if (now - last_telemetry_ms >= 30000) {
+        /* Send Uplink Telemetry (every 10000ms) */
+        if (now - last_telemetry_ms >= 10000) {
             last_telemetry_ms = now;
 
             uint8_t status = 0;
