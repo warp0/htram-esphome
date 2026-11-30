@@ -131,9 +131,10 @@ jobs:
           else
             # Extract version from protocol.h (e.g. 0x0130 -> v1.3.0)
             tag=$(python3 -c "import re; m = re.search(r'#define\s+GD32_FW_VERSION\s+0x([0-9a-fA-F]+)', open('inc/protocol.h').read()); val = int(m.group(1), 16); print(f'v{(val >> 8) & 0xFF}.{(val >> 4) & 0x0F}.{val & 0x0F}')")
-            # If release already exists on GitHub, skip creation on main push
+            # GD32-only releases must not become the ESPHome OTA target.
             if gh release view "$tag" >/dev/null 2>&1; then
-              echo "Release $tag already exists on GitHub; skipping automatic release creation on main push."
+              echo "GD32-only release $tag already exists; marking it as a prerelease."
+              gh release edit "$tag" --prerelease
               exit 0
             fi
             echo "GD32 firmware version bumped to $tag without an existing release. Creating $tag release automatically!"
@@ -184,6 +185,11 @@ jobs:
 
           # Create the release if the tag has none yet, then upload. --clobber
           # keeps a re-run of the same tag idempotent.
-          gh release view "$tag" >/dev/null 2>&1 \
-            || gh release create "$tag" --title "$tag" --notes-file notes.md
+          if ! gh release view "$tag" >/dev/null 2>&1; then
+            if [[ "${GITHUB_REF}" == refs/heads/main ]]; then
+              gh release create "$tag" --title "$tag" --notes-file notes.md --prerelease
+            else
+              gh release create "$tag" --title "$tag" --notes-file notes.md
+            fi
+          fi
           gh release upload "$tag" "gd32_firmware-${tag}.bin" "flash_assets.bin" --clobber
