@@ -322,13 +322,12 @@ def test_t5_04_missing_ha_connection_with_fleet_profile():
         cfg_path = REPO_ROOT / rel_path
         assert cfg_path.exists(), f"Fleet config {rel_path} must exist"
         cfg_content = cfg_path.read_text(encoding="utf-8")
-        if "room: !include htram-kids-1.yaml" in cfg_content:
-            cfg_content = (REPO_ROOT / "esphome/htram-kids-1.yaml").read_text(encoding="utf-8")
-
-        # Verify package inclusions
         assert "packages:" in cfg_content
-        assert "htram_core:" in cfg_content or "htram-core.yaml" in cfg_content
-        assert "features/ha.yaml" in cfg_content or "ha:" in cfg_content
+        assert "prod: !include htram-prod.yaml" in cfg_content
+
+    prod_content = (REPO_ROOT / "esphome/htram-prod.yaml").read_text(encoding="utf-8")
+    assert "core: !include htram-core.yaml" in prod_content
+    assert "ha: !include features/ha.yaml" in prod_content
 
     # Operational simulation of HA connection loss:
     class FleetDeviceState:

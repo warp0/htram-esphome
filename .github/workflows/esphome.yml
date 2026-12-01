@@ -197,10 +197,11 @@ jobs:
           # Create release if it does not exist yet
           if ! gh release view "$tag" >/dev/null 2>&1; then
             echo "Creating GitHub Release $tag..."
-            gh release create "$tag" --title "$tag" --notes-file "$notes_file" --target "$GITHUB_SHA"
+            gh release create "$tag" --title "$tag" --notes-file "$notes_file" --target "$GITHUB_SHA" --draft
           else
             echo "Release $tag already exists on GitHub; uploading/updating assets."
           fi
 
           test "$(find release_assets -maxdepth 1 -name 'htram-*.bin' | wc -l)" -eq 6
           gh release upload "$tag" release_assets/* --clobber
+          gh release edit "$tag" --draft=false

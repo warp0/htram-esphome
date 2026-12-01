@@ -6,10 +6,8 @@ name: GD32 firmware
 # its size. A GD32 image that stopped fitting or stopped compiling should be
 # visible immediately, not the next time someone flashes hardware.
 #
-# On a tag: publish the image as a release asset. This matters more than it
-# looks -- the firmware is meant to be final, and a device carries no copy of
-# its own sources. The release is the artifact that makes "what is actually
-# running" recoverable without an ARM toolchain.
+# On main: publish a GD32-only prerelease when the coprocessor version changes.
+# Tagged fleet releases are published only by esphome.yml after all builds pass.
 #
 # The build is reproducible (firmware/gd32/Makefile stamps the commit date,
 # not the wall clock), so the CRC published here is the CRC that
@@ -121,7 +119,7 @@ jobs:
           retention-days: 14
 
       - name: Publish GitHub Release
-        if: startsWith(github.ref, 'refs/tags/v') || github.ref == 'refs/heads/main'
+        if: github.ref == 'refs/heads/main'
         env:
           GH_TOKEN: ${{ github.token }}
         working-directory: firmware/gd32

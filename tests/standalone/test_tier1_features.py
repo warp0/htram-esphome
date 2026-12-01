@@ -347,9 +347,10 @@ def test_t1_08_modular_ha_decoupling():
     ]
     for cfg in fleet_configs:
         cfg_text = cfg.read_text(encoding="utf-8")
-        if "room: !include htram-kids-1.yaml" in cfg_text:
-            cfg_text = (REPO_ROOT / "esphome/htram-kids-1.yaml").read_text(encoding="utf-8")
-        assert "features/ha.yaml" in cfg_text
+        assert "prod: !include htram-prod.yaml" in cfg_text
+
+    prod_text = (REPO_ROOT / "esphome/htram-prod.yaml").read_text(encoding="utf-8")
+    assert "ha: !include features/ha.yaml" in prod_text
 
     ha_yaml = REPO_ROOT / "esphome/features/ha.yaml"
     ha_text = ha_yaml.read_text(encoding="utf-8")
