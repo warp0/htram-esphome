@@ -8,7 +8,7 @@ substitutions:
   repo_url: "https://raw.githubusercontent.com/warp0/htram-esphome/main/esphome"
   # Сигнал після успішної прошивки (короткий висхідний тризвук a6, b6, c7 у резонансній смузі динаміка)
   ota_done_rtttl: "Flashed:d=16,o=6,b=240:a,b,c7"
-  firmware_version: "2.4.9"
+  firmware_version: "2.5.0"
 
 packages:
   ui: !include core-ui.yaml
@@ -382,6 +382,22 @@ script:
             return;
           }
           if (id(htram_arbiter_hub)->get_led_priority() > 10) return;
+          if (id(night_mode_enabled).state && id(night_leds_off).state) {
+            auto now = id(ha_time).now();
+            if (!now.is_valid()) now = id(net_time).now();
+            if (now.is_valid()) {
+              int cur_min = now.hour * 60 + now.minute;
+              int night_min = id(night_start_time).hour * 60 + id(night_start_time).minute;
+              int day_min = id(day_start_time).hour * 60 + id(day_start_time).minute;
+              bool is_night = false;
+              if (night_min > day_min) is_night = (cur_min >= night_min || cur_min < day_min);
+              else if (night_min < day_min) is_night = (cur_min >= night_min && cur_min < day_min);
+              if (is_night) {
+                id(htram_arbiter_hub)->set_leds(10, "co2", 0, 0, 0, 0);
+                return;
+              }
+            }
+          }
           // The GD32 lights green at boot to say "I am alive", and the NDIR
           // needs minutes before it has a number. Leaving that green up meant
           // the device asserted clean air while it had measured nothing at all,
@@ -443,6 +459,7 @@ script:
               id(htram_core)->send_backlight((uint8_t) std::round(day_target));
               id(screen_brightness).publish_state(day_target);
             }
+            id(refresh_leds).execute();
             return;
           }
           auto now = id(ha_time).now();
@@ -466,6 +483,7 @@ script:
             id(htram_core)->send_backlight((uint8_t) std::round(target));
             id(screen_brightness).publish_state(target);
           }
+          id(refresh_leds).execute();
 
 interval:
   # A GD32 that has just restarted spent its first ~700 ms with no USART1,
@@ -659,6 +677,7 @@ datetime:
             - script.execute:
                 id: fade_backlight
                 target: !lambda "return id(night_brightness).state;"
+            - script.execute: refresh_leds
     on_value:
       - script.execute:
           id: apply_scheduled_brightness
@@ -680,6 +699,7 @@ datetime:
             - script.execute:
                 id: fade_backlight
                 target: !lambda "return id(day_brightness);"
+            - script.execute: refresh_leds
     on_value:
       - script.execute:
           id: apply_scheduled_brightness
@@ -843,3 +863,16 @@ switch:
       - script.execute:
           id: fade_backlight
           target: !lambda "return id(day_brightness);"
+      - script.execute: refresh_leds
+
+  - platform: template
+    name: "Вимикати LED вночі"
+    id: night_leds_off
+    icon: "mdi:led-off"
+    entity_category: config
+    optimistic: true
+    restore_mode: RESTORE_DEFAULT_OFF
+    on_turn_on:
+      - script.execute: refresh_leds
+    on_turn_off:
+      - script.execute: refresh_leds

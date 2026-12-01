@@ -4,7 +4,7 @@
 substitutions:
   ap_flip_interval: "7s"
   dashboard_mode: "false"
-  dashboard_pixel: "false"
+  dashboard_pixel: "true"
   hide_clock_chrome: "false"
   pocket_status_x: "180"
   pocket_status_y: "76"

@@ -790,6 +790,16 @@ static const char STANDALONE_INDEX_HTML[] PROGMEM = R"rawliteral(<!DOCTYPE html>
           <label for="rng-night-brightness">Нічна яскравість: <span id="lbl-night-brightness">4</span>%</label>
           <input type="range" id="rng-night-brightness" min="0" max="100" step="1" oninput="onNightBrightnessInput(this.value)">
         </div>
+        <div class="switch-row" style="margin-top: 12px;">
+          <div>
+            <div>Вимикати світлодіоди вночі</div>
+            <div style="font-size: 0.8rem; color: var(--text-muted);">Гасити LED-світлофор на час нічного розкладу</div>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="chk-night-leds-off" onchange="autoSave({ night_leds_off: this.checked })">
+            <span class="slider"></span>
+          </label>
+        </div>
       </div>
       <div class="switch-row" style="margin-top: 10px;">
         <div>
@@ -1530,6 +1540,9 @@ static const char STANDALONE_INDEX_HTML[] PROGMEM = R"rawliteral(<!DOCTYPE html>
       if (currentSettings.night_brightness != null) {
         document.getElementById('rng-night-brightness').value = currentSettings.night_brightness;
         document.getElementById('lbl-night-brightness').textContent = currentSettings.night_brightness;
+      }
+      if (currentSettings.night_leds_off != null) {
+        document.getElementById('chk-night-leds-off').checked = currentSettings.night_leds_off;
       }
       if (currentSettings.led_auto != null) {
         document.getElementById('chk-led-auto').checked = currentSettings.led_auto;

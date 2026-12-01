@@ -692,3 +692,10 @@ switch:
       - script.execute:
           id: fade_backlight
           target: !lambda "return id(day_brightness);"
+
+  - platform: template
+    name: "Вимикати LED вночі"
+    id: night_leds_off
+    icon: "mdi:led-off"
+    optimistic: true
+    restore_mode: RESTORE_DEFAULT_OFF
