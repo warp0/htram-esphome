@@ -10,17 +10,16 @@ description: Build, upload and observe the ESPHome firmware on the ESP32 half of
 It lives in the project venv. Forgetting this is the most common first failure:
 
 ```bash
-source .venv/bin/activate && esphome run esphome/htram.yaml --device 192.168.0.78 --no-logs
+uv run esphome run esphome/htram-office.yaml --device office --no-logs
 ```
 
 Run it backgrounded -- a full build plus OTA takes minutes. Do not pipe it
 through `tail` if you want to watch progress, because `tail` shows nothing until
 the pipeline ends; redirect to a file and read that instead.
 
-The device is at `192.168.0.78`, and resolves as `htram-9436b0.lan` /
-`htram-9436b0.local` -- `name_add_mac_suffix` puts the MAC suffix in the node
-name, so a plain `htram.local` never resolves. A successful OTA reports around
-1.18 MB uploaded in roughly 5.5 s.
+The supported fleet aliases are `htram-403366`, `kids-1`, `kids-2`, `office`,
+`bedroom`, and `living`. The three room aliases resolve to their configured
+static IPs; the other three use their `.local` hostnames.
 
 ## Interacting with Devices via Device CLI & Makefile
 
@@ -68,7 +67,8 @@ When publishing firmware for users to download and install, do **NOT** flash phy
 3. Document changes in `docs/RELEASE_NOTES_v<version>.md`.
 4. Validate with `make build-gd32`, `make test-gd32`, `make lint`, and `make test`.
 5. Merge into `main`, tag `v<version>`, and push (`git push origin main && git push origin v<version>`).
-6. GitHub Actions compiles `htram-standalone.bin`, `gd32_firmware.bin`, and `flash_assets.bin` and publishes the GitHub Release.
+6. GitHub Actions compiles the six ESP32 fleet profiles in parallel and
+   publishes them with `gd32_firmware.bin` and `flash_assets.bin`.
 7. End-user devices discover the update and install it via the web interface 1-click update button (**«Оновити все»**).
 
 See the dedicated skill **`htram-release`** (`.agents/skills/htram-release/SKILL.md`) and `docs/RELEASE_LIFECYCLE.md` for the full checklist.
@@ -105,13 +105,13 @@ pipeline with SIGTERM before the buffer is ever flushed.** So this silently
 produces nothing, no matter how much matching output scrolled past:
 
 ```bash
-timeout 30 esphome logs esphome/htram.yaml | grep -i error | head   # WRONG, prints nothing
+timeout 30 esphome logs esphome/htram-office.yaml | grep -i error | head   # WRONG, prints nothing
 ```
 
 Capture to a file, then search the file:
 
 ```bash
-source .venv/bin/activate && timeout 30 esphome logs esphome/htram.yaml > /tmp/log.txt 2>&1; grep -iE "warn|error" /tmp/log.txt
+uv run esphome logs esphome/htram-office.yaml > /tmp/log.txt 2>&1; grep -iE "warn|error" /tmp/log.txt
 ```
 
 When grepping for warnings, remember our own debug lines can contain the word

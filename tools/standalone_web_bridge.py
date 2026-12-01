@@ -75,10 +75,13 @@ class StandaloneWebBridge:
             "jaam_connected": True,
             "new_version": "",
             "wifi_ssid": "HTRAM-Sim-WiFi",
+            "dashboard_available": True,
+            "dashboard_pixel": False,
         }
         self.services: dict[str, Any] = {}
         self.entities: dict[str, Any] = {}
         self.key_to_name: dict[int, str] = {}
+        self.dashboard_pixel_entity_key: int | None = None
         self.html_cache = extract_html_from_header()
 
     async def simulate_live_metrics(self) -> None:
@@ -107,6 +110,11 @@ class StandaloneWebBridge:
             self.services = {s.name: s for s in services_list}
             self.entities = {getattr(e, "name", ""): e for e in entities_list}
             self.key_to_name = {getattr(e, "key", 0): getattr(e, "name", "") for e in entities_list}
+            dashboard_entity = self.entities.get("Піксельний дашборд")
+            self.dashboard_pixel_entity_key = (
+                getattr(dashboard_entity, "key", None) if dashboard_entity is not None else None
+            )
+            self.entity_states["dashboard_available"] = self.dashboard_pixel_entity_key is not None
 
             def on_state(state: Any) -> None:
                 key = getattr(state, "key", None)
@@ -152,6 +160,8 @@ class StandaloneWebBridge:
                         self.entity_states["day_start_time"] = str(val)
                     elif name == "Alert Active":
                         self.entity_states["alert_active"] = bool(val)
+                    elif name == "Піксельний дашборд":
+                        self.entity_states["dashboard_pixel"] = bool(val)
 
             self.client.subscribe_states(on_state)
             return True
@@ -277,6 +287,10 @@ class StandaloneWebBridge:
                             se_val = bool(data["silence_enabled"])
                             self.client.switch_command(
                                 self.entities["Хвилина мовчання"].key, se_val
+                            )
+                        if "dashboard_pixel" in data and self.dashboard_pixel_entity_key is not None:
+                            self.client.switch_command(
+                                self.dashboard_pixel_entity_key, bool(data["dashboard_pixel"])
                             )
                         if "temp_trim" in data and "Підстроювання температури" in self.entities:
                             trim_val = float(data["temp_trim"])

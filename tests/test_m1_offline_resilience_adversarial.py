@@ -38,19 +38,16 @@ def test_core_wifi_reboot_timeout_is_zero():
     assert "captive_portal:" in content, "captive_portal must be declared"
 
 
-def test_core_and_standalone_have_no_api_block():
-    """Verify htram-core.yaml and htram.yaml do NOT declare 'api:' or depend on Home Assistant."""
+def test_core_and_stock_base_keep_ha_feature_modular():
+    """Verify shared core and the stock-conversion image do not import room HA features."""
     core_content = (REPO_ROOT / "esphome/htram-core.yaml").read_text(encoding="utf-8")
     assert not re.search(r"^api:\s*$", core_content, re.MULTILINE), (
         "htram-core.yaml must NOT declare api: block directly"
     )
 
-    standalone_content = (REPO_ROOT / "esphome/htram.yaml").read_text(encoding="utf-8")
-    assert not re.search(r"^api:\s*$", standalone_content, re.MULTILINE), (
-        "htram.yaml must NOT declare api: block"
-    )
-    assert "features/ha.yaml" not in standalone_content, (
-        "htram.yaml must NOT import features/ha.yaml"
+    base_content = (REPO_ROOT / "esphome/htram-base.yaml").read_text(encoding="utf-8")
+    assert "features/ha.yaml" not in base_content, (
+        "htram-base.yaml must NOT import features/ha.yaml"
     )
 
 
@@ -78,14 +75,23 @@ def test_no_rogue_api_blocks_in_features():
 
 
 def test_fleet_configs_resilience():
-    """Verify physical fleet configurations include ha.yaml and inherit reboot_timeout: 0s."""
-    fleet = ["htram-9436b0.yaml", "htram-954f48.yaml", "htram-c1da24.yaml"]
+    """Verify the six supported fleet configurations include HA and resilient Wi-Fi."""
+    fleet = [
+        "htram-403366.yaml",
+        "htram-kids-1.yaml",
+        "htram-kids-2.yaml",
+        "htram-office.yaml",
+        "htram-bedroom.yaml",
+        "htram-living.yaml",
+    ]
     for fname in fleet:
         fpath = REPO_ROOT / "esphome" / fname
         assert fpath.exists(), f"Fleet config {fname} must exist"
         text = fpath.read_text(encoding="utf-8")
-        assert "core: !include htram-core.yaml" in text
-        assert "ha: !include features/ha.yaml" in text
+        if "room: !include htram-kids-1.yaml" in text:
+            text = (REPO_ROOT / "esphome/htram-kids-1.yaml").read_text(encoding="utf-8")
+        assert "htram-core.yaml" in text
+        assert "features/ha.yaml" in text
 
 
 def test_core_interval_no_api_polling():

@@ -755,6 +755,16 @@ static const char STANDALONE_INDEX_HTML[] PROGMEM = R"rawliteral(<!DOCTYPE html>
         <label for="rng-brightness">Яскравість дисплея: <span id="lbl-brightness">100</span>%</label>
         <input type="range" id="rng-brightness" min="0" max="100" step="1" oninput="onBrightnessInput(this.value)">
       </div>
+      <div class="switch-row" id="dashboard-style-row" style="margin-top: 10px; display: none;">
+        <div>
+          <div>Піксельний дашборд</div>
+          <div style="font-size: 0.8rem; color: var(--text-muted);">Вимкнено — класичний стиль</div>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="chk-dashboard-pixel" onchange="onDashboardPixelToggle(this.checked)">
+          <span class="slider"></span>
+        </label>
+      </div>
       <div class="switch-row" style="margin-top: 10px;">
         <div>
           <div>Нічний розклад</div>
@@ -893,11 +903,22 @@ static const char STANDALONE_INDEX_HTML[] PROGMEM = R"rawliteral(<!DOCTYPE html>
         if (res.ok) {
           setSaveStatus('saved', '✓ Збережено');
           Object.assign(currentSettings, patch);
+          return true;
         } else {
           setSaveStatus('error', '⚠ Помилка');
+          return false;
         }
       } catch (e) {
         setSaveStatus('error', '⚠ Помилка зв\'язку');
+        return false;
+      }
+    }
+
+    async function onDashboardPixelToggle(checked) {
+      const previous = currentSettings.dashboard_pixel === true;
+      const saved = await autoSave({ dashboard_pixel: checked });
+      if (!saved) {
+        document.getElementById('chk-dashboard-pixel').checked = previous;
       }
     }
 
@@ -1334,6 +1355,14 @@ static const char STANDALONE_INDEX_HTML[] PROGMEM = R"rawliteral(<!DOCTYPE html>
         if (!res.ok) return;
         const d = await res.json();
         currentSettings = d;
+
+        const dashboardStyleRow = document.getElementById('dashboard-style-row');
+        if (dashboardStyleRow) {
+          dashboardStyleRow.style.display = d.dashboard_available ? 'flex' : 'none';
+        }
+        if (d.dashboard_available && d.dashboard_pixel != null) {
+          document.getElementById('chk-dashboard-pixel').checked = d.dashboard_pixel;
+        }
 
         // Sensors
         document.getElementById('val-co2').textContent = d.co2 != null ? d.co2 : '--';

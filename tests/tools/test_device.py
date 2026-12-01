@@ -5,12 +5,14 @@ from tools.device import HtramClient, load_credentials, resolve_device_address
 
 def test_resolve_device_address():
     assert resolve_device_address("office") == "192.168.0.90"
-    assert resolve_device_address("кабінет") == "192.168.0.90"
+    assert resolve_device_address("htram-office") == "192.168.0.90"
     assert resolve_device_address("bedroom") == "192.168.0.159"
-    assert resolve_device_address("спальня") == "192.168.0.159"
+    assert resolve_device_address("htram-bedroom") == "192.168.0.159"
     assert resolve_device_address("living") == "192.168.0.185"
-    assert resolve_device_address("вітальня") == "192.168.0.185"
-    assert resolve_device_address("c1da24") == "192.168.0.185"
+    assert resolve_device_address("htram-living") == "192.168.0.185"
+    assert resolve_device_address("kids-1") == "htram-kids-1.local"
+    assert resolve_device_address("kids-2") == "htram-kids-2.local"
+    assert resolve_device_address("htram-403366") == "htram-403366.local"
     assert resolve_device_address("10.0.0.42") == "10.0.0.42"
 
 

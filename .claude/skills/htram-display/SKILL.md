@@ -26,7 +26,7 @@ controller's 320-row RAM moves to the far end of it: every row address needs
 `LCD_ROW_OFFSET = 80` (320 − 240) added. Column offset is 0.
 
 There is deliberately **no `rotation:` key** in the `lvgl:` block of
-[`esphome/htram.yaml`](file:///workspaces/htram-esphome/esphome/htram.yaml).
+[`esphome/core-ui.yaml`](file:///workspaces/htram-esphome/esphome/core-ui.yaml).
 Do not add one back; you would rotate twice.
 
 ## 3. Who Owns the Panel, and When

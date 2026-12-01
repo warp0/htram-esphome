@@ -57,7 +57,7 @@ font:
     id: font_dashboard_value
     size: 24
     bpp: 4
-    glyphs: " 0123456789-.°C%pm"
+    glyphs: " 0123456789-.:°C%pm"
 
   - file: "fonts/BarlowCondensed-SemiBold.ttf"
     id: font_dashboard_pixel_co2
@@ -94,18 +94,6 @@ font:
     size: 13
     bpp: 4
     glyphs: "ABCDEFGHIJKLMNOPQRSTUVWXYZ 0123456789"
-
-  - file: "fonts/JetBrainsMono-Variable.ttf"
-    id: font_dashboard_status
-    size: 24
-    bpp: 4
-    glyphs: "ABCDEFGHIJKLMNOPQRSTUVWXYZ "
-
-  - file: "fonts/JetBrainsMono-Variable.ttf"
-    id: font_dashboard_status_icon
-    size: 18
-    bpp: 4
-    glyphs: "✓"
 
 display:
   - platform: htram_gd32

@@ -12,7 +12,7 @@
      ├── SWD ────────────► GD32  (reset/halt/flash/SRAM-run)
      └── UART-міст ──────► GD32 USART1 (роль "ESP": слати команди, читати вивід)
 
-   ESP32-WROOM-32E: прошитий мінімальним ESPHome (esphome/htram.yaml),
+   ESP32-WROOM-32E: прошитий базовим ESPHome (esphome/htram-base.yaml),
      GPIO16/17 НЕ сконфігуровані → high-Z, не заважає Pico на USART1.
      Доступ до ESP — по Wi-Fi (API/OTA/логи).
 
@@ -87,9 +87,9 @@ echo -n "0000:03:00.4" | sudo tee /sys/bus/pci/drivers/xhci_hcd/bind
    pip install esphome            # або в наявний venv
    cp esphome/secrets.yaml.example esphome/secrets.yaml   # заповнити
    # first flash — по USB-UART (ТЗ §3.1: TXD0/RXD0 + GPIO0→GND), далі OTA
-   esphome run esphome/htram.yaml
+   esphome run esphome/htram-base.yaml
    ```
-2. Переконатися, що ESP у мережі: `esphome logs esphome/htram.yaml`.
+2. Переконатися, що ESP у мережі: `esphome logs esphome/htram-base.yaml`.
 
 ## 4. Що робить Claude з Bash (коли Pico на цій машині)
 

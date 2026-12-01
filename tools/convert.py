@@ -48,11 +48,9 @@ SWD_DIR = REPO_ROOT / "tools" / "swd"
 FACTORY_IMAGE = SWD_DIR / "gd32_flash.bin"
 FW_IMAGE = REPO_ROOT / "firmware" / "gd32" / "build" / "gd32_firmware.bin"
 SECRETS = REPO_ROOT / "esphome" / "secrets.yaml"
-# Default conversion flashes the full standalone firmware (esphome/htram.yaml),
-# which has zero Home Assistant dependencies, captive portal ("HTRAM Setup" QR
-# code on screen), Web UI, SPI Flash assets support, and 1-click GitHub OTA.
-# Use --config esphome/htram-XXXX.yaml when provisioning a named fleet device.
-YAML = REPO_ROOT / "esphome" / "htram.yaml"
+# The minimal stock-device image has no room-specific Home Assistant entities.
+# Use --config esphome/htram-<room>.yaml to provision one of the fleet devices.
+YAML = REPO_ROOT / "esphome" / "htram-base.yaml"
 ASSETS_IMAGE = REPO_ROOT / "firmware" / "gd32" / "build" / "flash_assets.bin"
 
 # Run under the repo's own venv: pyocd and requests live there, not in the
@@ -616,15 +614,15 @@ def discover_esp(timeout: float = 6.0) -> list[str]:
     """Every HTRAM the network will admit to, never a guess at which one.
 
     Configs here set name_add_mac_suffix, so the hostname carries the last
-    three bytes of the MAC -- htram-c1da24.local, never plain htram.local. That
+    three bytes of the MAC -- htram-a1b2c3.local, never plain htram.local. That
     name cannot be known before the first flash, and the hardcoded default made
     --status report a healthy device as missing.
 
     Returning a list rather than a winner is the point. On this bench the
-    browse turned up htram-9436b0 -- the already-converted unit in daily use --
-    while the device actually on the probe did not answer, though Home
-    Assistant found it perfectly well from elsewhere on the same network. So
-    the gap is this host's, not the device's; which makes the case stronger,
+    browse can turn up an already-converted unit while the device actually on
+    the probe does not answer, though another client finds it perfectly well
+    from elsewhere on the same network. So the gap is this host's, not the
+    device's; which makes the case stronger,
     not weaker. A lone answer can mean "one device" or it can mean "one of
     several that this machine happens to hear", and the two are
     indistinguishable from here. Auto-picking would have aimed `--stage dump`
@@ -1504,13 +1502,13 @@ def main() -> int:
         help="адреса ESP. Типово шукається по mDNS: конфіги мають "
         "name_add_mac_suffix, тож ім'я виглядає як "
         "htram-<останні 3 байти MAC>.local (напр. "
-        "htram-c1da24.local). IP теж годиться",
+        "htram-a1b2c3.local). IP теж годиться",
     )
     ap.add_argument(
         "--config",
         default=None,
-        help="ESPHome YAML конфігурація для заливки в ESP32 (типово: esphome/htram.yaml; "
-        "для іменованого пристрою флоту: напр. esphome/htram-9436b0.yaml)",
+        help="ESPHome YAML конфігурація для заливки в ESP32 (типово: esphome/htram-base.yaml; "
+        "для пристрою флоту: напр. esphome/htram-office.yaml)",
     )
     ap.add_argument(
         "-y",

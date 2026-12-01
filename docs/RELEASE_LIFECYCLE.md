@@ -44,7 +44,7 @@ Because HTRAM is a dual-chip system with coprocessor firmware and cached SPI Fla
 
 | Subsystem | Source Location | Tracking Mechanism | Example Artifact |
 | :--- | :--- | :--- | :--- |
-| **ESP32 Firmware** | `esphome/` | Git release tag (`v*`) & ESPHome version | `htram-<room>.bin` and `htram-standalone.bin` |
+| **ESP32 Firmware** | `esphome/` | Git release tag (`v*`) & ESPHome version | Six `htram-<device>.bin` fleet images |
 | **GD32 Coprocessor** | `firmware/gd32/` | `#define GD32_FW_VERSION` in `inc/protocol.h` | `gd32_firmware-v1.3.0.bin` |
 | **SPI Flash Assets** | `firmware/gd32/assets/`| CRC32 container checksum | `flash_assets.bin` |
 
@@ -118,7 +118,7 @@ make test         # Run complete 132+ test suite
 #### Step 4: Branching, Merging & Tagging
 1. Commit changes on the feature or fix branch:
    ```bash
-   git add esphome/htram-core.yaml esphome/htram.yaml firmware/gd32/inc/protocol.h docs/RELEASE_NOTES_v<X.Y.Z>.md
+   git add esphome/ firmware/gd32/inc/protocol.h docs/RELEASE_NOTES_v<X.Y.Z>.md
    git commit -m "feat(scope): concise description (v<X.Y.Z>)"
    ```
 2. Checkout `main` and merge with `--no-ff`:
@@ -136,11 +136,13 @@ make test         # Run complete 132+ test suite
    ```
 
 #### Step 5: Automated GitHub Actions CI & Artifact Validation
-GitHub Actions automatically builds and publishes the release assets.
+GitHub Actions builds the six ESP32 profiles in a parallel matrix, reuses the
+PlatformIO/font/component download cache, builds GD32/assets separately, then
+publishes the collected artifacts.
 Mandatory artifacts that must be attached to the release:
-- `htram-standalone.bin` (generic ESPHome OTA image, ~1.4 MB)
-- `htram-living.bin`, `htram-bedroom.bin`, `htram-office.bin`,
-  `htram-kids-1.bin`, and `htram-kids-2.bin` (room-specific OTA images)
+- `htram-403366.bin`, `htram-kids-1.bin`, `htram-kids-2.bin`,
+  `htram-office.bin`, `htram-bedroom.bin`, and `htram-living.bin`
+  (device-specific OTA images)
 - `gd32_firmware.bin` (GD32 coprocessor firmware, ~16 KB)
 - `flash_assets.bin` (SPI Flash vector assets container, ~20 KB)
 - Associated `.md5` and `.sha256` checksums for every binary.
@@ -160,12 +162,12 @@ with urllib.request.urlopen(req) as resp:
 ```
 
 #### Step 6: End-User 1-Click Update Verification
-Physical devices automatically poll GitHub Releases. The five room profiles use
-matching ESP32 images (`htram-living.bin`, `htram-bedroom.bin`,
-`htram-office.bin`, `htram-kids-1.bin`, `htram-kids-2.bin`) so OTA preserves
-each device's ESPHome name and Home Assistant area. `htram-standalone.bin`
-remains the generic conversion/development image. All profiles share the GD32
-firmware and SPI Flash assets. In the web interface (`http://<ip>/`):
+Physical devices automatically poll GitHub Releases. All six supported
+profiles use matching ESP32 images so OTA preserves each device's ESPHome name
+and Home Assistant area. The generic stock-conversion image is
+`esphome/htram-base.yaml` and is not published as a fleet release artifact.
+All profiles share the GD32 firmware and SPI Flash assets. In the web interface
+(`http://<ip>/`):
 1. The update notification appears: "Доступне оновлення: **v<X.Y.Z>**".
 2. Clicking **«Оновити все»** executes:
    - NVS Wi-Fi credential persistence (`htram_wifi_perm_v1`).
@@ -246,8 +248,10 @@ Ensures strict compliance with Google C++ Style via `clang-format` and Python PE
 2. **`test-esphome`:** Unity C++ test suite verifying ESPHome driver ring buffers, UART packet dispatch, and event mapping (`test_htram_gd32_bin`).
 3. **`test-tools`:** Pytest suite verifying bitmap packaging, CCITT CRC16 calculations, and asset blitter tools.
 4. **`test-configs`:** Pytest suite executing `esphome config` against:
-   - Base standalone appliance: `esphome/htram.yaml`.
-   - Fleet units: `htram-9436b0.yaml` (office), `htram-954f48.yaml` (bedroom), `htram-c1da24.yaml` (living).
+   - Stock-conversion configuration: `esphome/htram-base.yaml`.
+   - Six supported fleet profiles: `htram-403366.yaml`, `htram-kids-1.yaml`,
+     `htram-kids-2.yaml`, `htram-office.yaml`, `htram-bedroom.yaml`, and
+     `htram-living.yaml`.
    - Simulator configuration: `esphome/htram-sim.yaml`.
 5. **`test-standalone`:** Exhaustive 4-Tier standalone test suite (`tests/standalone/`):
    - *Tier 1 (`test_tier1_features.py`):* Core features (OOBE AP, SNTP sync, weather segmentation, JAAM WebSocket fusion).
@@ -279,9 +283,8 @@ HTRAM features an autonomous over-the-air update system designed to allow users 
 ```
 +---------------------------------------------------------------------------------+
 | GITHUB RELEASES (Cloud Hosting)                                                 |
-| - htram-standalone.bin (generic ESP32 Firmware)                                 |
-| - htram-living.bin, htram-bedroom.bin, htram-office.bin                         |
-| - htram-kids-1.bin, htram-kids-2.bin (room-specific ESP32 Firmware)             |
+| - htram-403366.bin, htram-kids-1.bin, htram-kids-2.bin                         |
+| - htram-office.bin, htram-bedroom.bin, htram-living.bin (ESP32 Fleet Firmware)  |
 | - gd32_firmware-vX.Y.Z.bin (GD32 Firmware)                                      |
 | - flash_assets.bin (SPI Flash Graphic Assets)                                   |
 +---------------------------------------------------------------------------------+

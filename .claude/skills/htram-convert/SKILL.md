@@ -39,15 +39,18 @@ description: Step-by-step interactive guide and single-command workflow for conv
 Весь процес запускається **однією командою**, яка проходить усі 7 етапів поспіль і зупиняється лише там, де потрібна дія людини:
 
 ```bash
-# Для нового автономного пристрою (прошиває повний esphome/htram.yaml + асети SPI Flash):
+# Для нового пристрою (за замовчуванням прошиває esphome/htram-base.yaml + асети SPI Flash):
 make convert
 # або напряму:
 uv run python3 tools/convert.py --all --yes
 
-# Якщо новий пристрій замінює конкретний вузол домашнього флоту (зі збереженням імені/інтеграції HA):
-make convert CONFIG=esphome/htram-9436b0.yaml   # Кабінет (office)
-make convert CONFIG=esphome/htram-954f48.yaml   # Спальня (bedroom)
-make convert CONFIG=esphome/htram-c1da24.yaml   # Вітальня (living)
+# Для одного з шести профілів домашнього флоту (зі збереженням імені/інтеграції HA):
+make convert CONFIG=esphome/htram-office.yaml
+make convert CONFIG=esphome/htram-bedroom.yaml
+make convert CONFIG=esphome/htram-living.yaml
+make convert CONFIG=esphome/htram-kids-1.yaml
+make convert CONFIG=esphome/htram-kids-2.yaml
+make convert CONFIG=esphome/htram-403366.yaml
 ```
 
 ### Що робить команда і де саме чекає на користувача:
@@ -58,7 +61,7 @@ make convert CONFIG=esphome/htram-c1da24.yaml   # Вітальня (living)
    - Якщо 5 дротів כבר припаяно, плата заживлена, а Pico підключений до USB — миттєво перевіряє `CPUID` по SWD і `/dev/ttyACM*` та йде далі без зупинки.
    - Якщо ні — виводить підказку з розпіновкою та обов'язковим порядком увімкнення й чекає на `Enter`.
 3. **Етап `esp` (Повністю автоматично, ~80 с)**:
-   - Компілює повну прошивку ESPHome (`esphome/htram.yaml` або переданий `--config`).
+   - Компілює базову прошивку конверсії (`esphome/htram-base.yaml` або переданий `--config`).
    - Програмно через SWD (`PA1=0` при старті `PB3`/`PF7`) переводить ESP32 у `Download Mode` (`boot:0x3`), запалює зелені світлодіоди на платі, заливає `firmware.factory.bin` через `/dev/ttyACM0`, зчитує MAC-адресу ESP32 і прив'язує її до 96-бітного `UID` чипа GD32 у `tools/swd/factory/current-esp`.
 4. **Етап `dump` (Повністю автоматично, ~5 с)**:
    - Через SWD-mailbox стаб (`swd_flash_dump.c` зі зняттям `CDBGPWRUPREQ`) вичитує всі 64 КБ заводської прошивки з-під `RDP1`, перевіряє CRC-16 та векторну таблицю і зберігає іменований бекап у `tools/swd/factory/gd32-<uid>.bin` + `.json`.
@@ -87,7 +90,7 @@ make convert CONFIG=esphome/htram-c1da24.yaml   # Вітальня (living)
 Коли користувач просить прошити новий пристрій HTRAM:
 
 1. **Уточни цільову конфігурацію (якщо не вказано)**:
-   - Чи це новий автономний пристрій (`esphome/htram.yaml`), чи заміна одного з пристроїв домашнього флоту (`office` → `esphome/htram-9436b0.yaml`, `bedroom` → `esphome/htram-954f48.yaml`, `living` → `esphome/htram-c1da24.yaml`)?
+   - Чи потрібна базова конверсія (`esphome/htram-base.yaml`), чи один із шести профілів флоту?
 2. **Крок 1 — Перевір підключення 5 дротів та порядок живлення**:
    - Дай користувачу посилання на схеми в [`docs/CONVERSION.md`](../../../docs/CONVERSION.md) (`GP2`→`TP16`, `GP3`→`TP17`, `GP4`→пад `34`, `GP5`→пад `35`, `GND`→пад `38`).
    - Нагадай обов'язковий порядок увімкнення: **спершу живлення плати (акумулятор або окрема USB-зарядка, НЕ цей ПК) → переконатись, що плата працює → увімкнути USB Pico в ПК**.
@@ -96,7 +99,7 @@ make convert CONFIG=esphome/htram-c1da24.yaml   # Вітальня (living)
      ```bash
      uv run python3 tools/convert.py --all --yes
      ```
-     (або з `--config esphome/htram-9436b0.yaml`).
+     (або з `--config esphome/htram-office.yaml`).
    - Коли фонова задача дійде до **Зупинки №1 (`unlock` — перезапуск живлення POR)**:
      - Повідом користувача, що ESP32 вже прошито, заводський дамп GD32 (64 КБ) збережено, і байти опцій записані.
      - Попроси виконати **один перезапуск живлення**: `1) Від'єднати USB Pico → 2) Повністю знеструмити плату на 3 с → 3) Увімкнути живлення плати → 4) Під'єднати USB Pico` і написати «готово».

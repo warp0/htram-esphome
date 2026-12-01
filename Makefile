@@ -41,7 +41,7 @@ TEST_BIN_ESPHOME  := $(TEST_DIR)/test_htram_gd32_bin
         preview-ui inspect-ui \
         lint lint-c lint-py lint-yaml format format-check \
         coverage coverage-html build-gd32 ota-gd32 pack-assets validate-assets flash-assets \
-        status build-esp convert convert-status install-hooks clean help \
+        status build-esp build-esp-all convert convert-status install-hooks clean help \
         ota-esp ota-esp-all ota-all update-all ota-gd32-all flash-assets-all status-all \
         device device-silence device-status device-beep \
         container-build container-run container-stop \
@@ -77,11 +77,12 @@ help:
 	@echo "  make pack-assets   - Pack and validate UI monochrome bitmaps into flash_assets.bin"
 	@echo "  make validate-assets- Validate graphic assets container for geometry and memory safety"
 	@echo "  make flash-assets  - Pack, validate, and upload graphic assets to SPI Flash: make flash-assets DEVICE=<alias|ip>"
-	@echo "  make build-esp     - Compile ESPHome ESP32 firmware"
-	@echo "  make convert       - Convert a brand-new stock HTRAM device end-to-end (Usage: make convert [CONFIG=esphome/htram.yaml])"
+	@echo "  make build-esp     - Compile ESP32 firmware (default: office; CONFIG=... to select)"
+	@echo "  make build-esp-all - Compile the six supported fleet configurations"
+	@echo "  make convert       - Convert a brand-new stock HTRAM device end-to-end (default: esphome/htram-base.yaml)"
 	@echo "  make convert-status- Show hardware conversion status on the bench"
 	@echo "  make ota-esp       - Flash ESPHome firmware to a device: make ota-esp DEVICE=<alias|ip>"
-	@echo "  make update-all    - Flash ESPHome firmware to ALL devices (office, bedroom, living)"
+	@echo "  make update-all    - Flash ESPHome firmware to all six supported devices"
 	@echo "  make ota-esp-all   - Alias for update-all"
 	@echo "  make ota-gd32-all  - Flash GD32 firmware to ALL devices"
 	@echo "  make flash-assets-all - Upload graphic assets to ALL devices"
@@ -284,66 +285,55 @@ TARGET_DEVICE := $(strip $(if $(DEVICE),$(DEVICE),$(if $(HOST),$(HOST),$(IP))))
 ifeq ($(TARGET_DEVICE),office)
   override TARGET_DEVICE := 192.168.0.90
 endif
-ifeq ($(TARGET_DEVICE),кабінет)
-  override TARGET_DEVICE := 192.168.0.90
-endif
-ifeq ($(TARGET_DEVICE),cabinet)
-  override TARGET_DEVICE := 192.168.0.90
-endif
-ifeq ($(TARGET_DEVICE),9436b0)
-  override TARGET_DEVICE := 192.168.0.90
-endif
-ifeq ($(TARGET_DEVICE),htram-9436b0)
-  override TARGET_DEVICE := 192.168.0.90
-endif
-ifeq ($(TARGET_DEVICE),11514c)
-  override TARGET_DEVICE := 192.168.0.90
-endif
-ifeq ($(TARGET_DEVICE),htram-11514c)
+ifeq ($(TARGET_DEVICE),htram-office)
   override TARGET_DEVICE := 192.168.0.90
 endif
 ifeq ($(TARGET_DEVICE),bedroom)
   override TARGET_DEVICE := 192.168.0.159
 endif
-ifeq ($(TARGET_DEVICE),спальня)
-  override TARGET_DEVICE := 192.168.0.159
-endif
-ifeq ($(TARGET_DEVICE),954f48)
-  override TARGET_DEVICE := 192.168.0.159
-endif
-ifeq ($(TARGET_DEVICE),htram-954f48)
+ifeq ($(TARGET_DEVICE),htram-bedroom)
   override TARGET_DEVICE := 192.168.0.159
 endif
 ifeq ($(TARGET_DEVICE),living)
   override TARGET_DEVICE := 192.168.0.185
 endif
-ifeq ($(TARGET_DEVICE),livingroom)
-  override TARGET_DEVICE := 192.168.0.185
-endif
-ifeq ($(TARGET_DEVICE),вітальня)
-  override TARGET_DEVICE := 192.168.0.185
-endif
-ifeq ($(TARGET_DEVICE),c1da24)
-  override TARGET_DEVICE := 192.168.0.185
-endif
-ifeq ($(TARGET_DEVICE),htram-c1da24)
+ifeq ($(TARGET_DEVICE),htram-living)
   override TARGET_DEVICE := 192.168.0.185
 endif
 
 TARGET_CONFIG ?= $(CONFIG)
 ifeq ($(TARGET_CONFIG),)
   ifeq ($(TARGET_DEVICE),192.168.0.90)
-    override TARGET_CONFIG := esphome/htram-9436b0.yaml
+    override TARGET_CONFIG := esphome/htram-office.yaml
   endif
   ifeq ($(TARGET_DEVICE),192.168.0.159)
-    override TARGET_CONFIG := esphome/htram-954f48.yaml
+    override TARGET_CONFIG := esphome/htram-bedroom.yaml
   endif
   ifeq ($(TARGET_DEVICE),192.168.0.185)
-    override TARGET_CONFIG := esphome/htram-c1da24.yaml
+    override TARGET_CONFIG := esphome/htram-living.yaml
   endif
 endif
 
-ALL_DEVICES := office bedroom living
+ifneq ($(filter kids-1 htram-kids-1 htram-kids-1.local,$(TARGET_DEVICE)),)
+  override TARGET_DEVICE := htram-kids-1.local
+  ifeq ($(strip $(TARGET_CONFIG)),)
+    override TARGET_CONFIG := esphome/htram-kids-1.yaml
+  endif
+endif
+ifneq ($(filter kids-2 htram-kids-2 htram-kids-2.local,$(TARGET_DEVICE)),)
+  override TARGET_DEVICE := htram-kids-2.local
+  ifeq ($(strip $(TARGET_CONFIG)),)
+    override TARGET_CONFIG := esphome/htram-kids-2.yaml
+  endif
+endif
+ifneq ($(filter 403366 htram-403366 htram-403366.local,$(TARGET_DEVICE)),)
+  override TARGET_DEVICE := htram-403366.local
+  ifeq ($(strip $(TARGET_CONFIG)),)
+    override TARGET_CONFIG := esphome/htram-403366.yaml
+  endif
+endif
+
+ALL_DEVICES := htram-403366 kids-1 kids-2 office bedroom living
 
 ota-esp:
 ifeq ($(strip $(TARGET_DEVICE)),)
@@ -424,8 +414,20 @@ endif
 	@$(PYTHON) tools/swd/flash.py --status $(TARGET_DEVICE)
 
 build-esp:
-	@echo "==> Compiling ESPHome ESP32 firmware..."
-	$(ESPHOME) compile esphome/htram.yaml
+	@echo "==> Compiling ESPHome ESP32 firmware ($(or $(CONFIG),esphome/htram-office.yaml))..."
+	$(ESPHOME) compile $(or $(CONFIG),esphome/htram-office.yaml)
+
+build-esp-all:
+	@set -e; for config in \
+		esphome/htram-403366.yaml \
+		esphome/htram-kids-1.yaml \
+		esphome/htram-kids-2.yaml \
+		esphome/htram-office.yaml \
+		esphome/htram-bedroom.yaml \
+		esphome/htram-living.yaml; do \
+		echo "==> Compiling $$config..."; \
+		$(ESPHOME) compile "$$config"; \
+	done
 
 convert:
 	@echo "==> Starting single-pass HTRAM stock device conversion..."

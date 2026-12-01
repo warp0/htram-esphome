@@ -17,9 +17,12 @@ Every feature is packaged as an isolated ESPHome YAML file located in `esphome/f
 flowchart TD
     subgraph Device Configurations
         SIM[htram-sim.yaml]
-        OFFICE[htram-9436b0.yaml]
-        BED[htram-954f48.yaml]
-        LIVING[htram-c1da24.yaml]
+        OFFICE[htram-office.yaml]
+        BED[htram-bedroom.yaml]
+        LIVING[htram-living.yaml]
+        KIDS1[htram-kids-1.yaml]
+        KIDS2[htram-kids-2.yaml]
+        DEVICE[htram-403366.yaml]
     end
 
     subgraph Feature Package [esphome/features/my_feature.yaml]
@@ -369,11 +372,14 @@ substitutions:
 ### 6.1 Plugging into the Fleet
 To enable the feature across all devices, include it in:
 1. `esphome/htram-sim.yaml` (Desktop Linux Simulator)
-2. `esphome/htram.yaml` (Development prototype)
+2. `esphome/htram-room-sim.yaml` (Room dashboard simulator)
 3. Physical devices:
-   - `esphome/htram-9436b0.yaml` (Office)
-   - `esphome/htram-954f48.yaml` (Bedroom)
-   - `esphome/htram-c1da24.yaml` (Living)
+   - `esphome/htram-office.yaml`
+   - `esphome/htram-bedroom.yaml`
+   - `esphome/htram-living.yaml`
+   - `esphome/htram-kids-1.yaml`
+   - `esphome/htram-kids-2.yaml`
+   - `esphome/htram-403366.yaml`
 
 ```yaml
 packages:

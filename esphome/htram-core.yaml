@@ -6,10 +6,9 @@ substitutions:
   friendly_name: HTRAM
   # Базовий URL для шрифтів та зображень (GitOps)
   repo_url: "https://raw.githubusercontent.com/warp0/htram-esphome/main/esphome"
-  ota_firmware_asset: "htram-standalone.bin"
   # Сигнал після успішної прошивки (короткий висхідний тризвук a6, b6, c7 у резонансній смузі динаміка)
   ota_done_rtttl: "Flashed:d=16,o=6,b=240:a,b,c7"
-  firmware_version: "2.4.8"
+  firmware_version: "2.4.9"
 
 packages:
   ui: !include core-ui.yaml

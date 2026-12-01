@@ -4,8 +4,8 @@
 ESPHome hands a `type: BINARY` image to LVGL as LV_COLOR_FORMAT_A1 — a
 silhouette with no colour of its own, tinted at runtime by image_recolor. That
 is what makes the emblem cost 2 KB of flash instead of the 32 KB the same
-picture would take in RGB565, and it is why the colour lives in htram.yaml
-rather than in the file.
+picture would take in RGB565, and it is why the colour is applied by the feature
+package rather than baked into the file.
 
 Two details this script exists to record, because both cost an attempt:
 

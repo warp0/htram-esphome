@@ -236,7 +236,7 @@ uint32_t periph_millis(void)
  *   Anything meant to be heard belongs in that band. The chirps below still
  *   use 2304 and 2000 from the original assumption -- 2000 is fine, 2304 is
  *   throwing away 12 dB for no reason and should move when this is next
- *   touched. The alarm melody in htram.yaml is already tuned to the peak.
+ *   touched. The ESPHome alarm melody is already tuned to the peak.
  * - Driving lower frequencies (<1.6 kHz) with 50% square waves keeps the switch
  *   closed for hundreds of microseconds (e.g. 1.27 ms at 392 Hz), which drives
  *   the miniature magnetic coil into deep core saturation, pulls down VCC, and

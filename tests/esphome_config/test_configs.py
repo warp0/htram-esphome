@@ -8,15 +8,10 @@ ESPHOME_BIN = REPO_ROOT / ".venv" / "bin" / "esphome"
 
 # Test configs to validate
 CONFIG_FILES = [
-    "esphome/htram.yaml",
     "esphome/htram-sim.yaml",
     "esphome/htram-room-sim.yaml",
     "esphome/htram-base.yaml",
-    "esphome/htram-core.yaml",
     "esphome/htram-quiet.yaml",
-    "esphome/htram-9436b0.yaml",
-    "esphome/htram-954f48.yaml",
-    "esphome/htram-c1da24.yaml",
     "esphome/htram-living.yaml",
     "esphome/htram-bedroom.yaml",
     "esphome/htram-office.yaml",
@@ -62,12 +57,10 @@ def test_room_profiles_keep_room_specific_ota_identity(config_name, firmware_ass
     assert "silence: !include" not in config
 
 
-def test_standalone_dashboard_excludes_minute_of_silence():
-    config = (REPO_ROOT / "esphome" / "htram.yaml").read_text(encoding="utf-8")
-    assert "dashboard: !include features/room_dashboard.yaml" in config
-    assert "alert: !include features/alert.yaml" in config
-    assert "alarm: !include features/alarm.yaml" in config
-    assert "silence: !include" not in config
+def test_base_profile_does_not_import_optional_ha_feature():
+    config = (REPO_ROOT / "esphome" / "htram-base.yaml").read_text(encoding="utf-8")
+    assert "features/ha.yaml" not in config
+    assert "name_add_mac_suffix: true" in config
 
 
 def test_403366_inherits_kids_1_with_its_own_identity():
@@ -75,6 +68,26 @@ def test_403366_inherits_kids_1_with_its_own_identity():
     assert "name: htram-403366" in config
     assert 'ota_firmware_asset: "htram-403366.bin"' in config
     assert "room: !include htram-kids-1.yaml" in config
+    kids_1 = (REPO_ROOT / "esphome" / "htram-kids-1.yaml").read_text(encoding="utf-8")
+    assert "dashboard: !include features/room_dashboard.yaml" in kids_1
+    assert "ha: !include features/ha.yaml" in kids_1
+
+
+def test_retired_device_configs_are_removed():
+    retired = (
+        "htram.yaml",
+        "htram-9436b0.yaml",
+        "htram-954f48.yaml",
+        "htram-c1da24.yaml",
+    )
+    for config_name in retired:
+        assert not (REPO_ROOT / "esphome" / config_name).exists()
+
+
+def test_room_dashboard_has_no_alert_status_tile():
+    dashboard = (REPO_ROOT / "esphome/features/room_dashboard.yaml").read_text(encoding="utf-8")
+    assert "ui_dashboard_status" not in dashboard
+    assert "ui_dashboard_alert_title" not in dashboard
 
 
 def test_offline_status_assets_use_the_pocket_coordinates():

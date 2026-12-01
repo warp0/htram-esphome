@@ -99,6 +99,8 @@ Retrieves live sensor telemetry, device operational metrics, active air raid thr
     "silence_enabled": { "type": "boolean", "description": "09:00 Minute of Silence tribute toggle" },
     "led_auto": { "type": "boolean", "description": "Automatic CO2 LED indication toggle" },
     "brightness": { "type": "number", "description": "ST7789 display backlight duty (0-100%)" },
+    "dashboard_available": { "type": "boolean", "description": "Whether the room dashboard is enabled in this firmware" },
+    "dashboard_pixel": { "type": "boolean", "description": "True for the pixel dashboard, false for the classic dashboard" },
     "temp_trim": { "type": "number", "description": "Manual temperature calibration offset (-10.0 to +10.0 °C)" },
     "co2_yellow": { "type": "number", "description": "CO2 Yellow threshold in ppm" },
     "co2_red": { "type": "number", "description": "CO2 Red threshold in ppm" },
@@ -136,6 +138,8 @@ Retrieves live sensor telemetry, device operational metrics, active air raid thr
   "silence_enabled": true,
   "led_auto": true,
   "brightness": 100,
+  "dashboard_available": true,
+  "dashboard_pixel": false,
   "temp_trim": 0.0,
   "co2_yellow": 1000,
   "co2_red": 1500,
@@ -182,6 +186,7 @@ Updates persistent device settings, calibration offsets, alert region, and user 
 | `silence_enabled`| boolean | Enable 09:00 Minute of Silence tribute | `true` / `false` | `true` |
 | `led_auto` | boolean | Ambient CO2 LED auto indication | `true` / `false` | `true` |
 | `brightness` | number | Display backlight percentage | 5 .. 100 (%) | `100` |
+| `dashboard_pixel` | boolean | Select pixel style when a room dashboard is enabled | `true` / `false` | Firmware profile default |
 | `temp_trim` | number | Manual temperature calibration offset | -10.0 .. +10.0 (°C) | `0.0` |
 | `co2_yellow` | number | Ambient CO2 yellow threshold | 600 .. 2500 (ppm) | `1000` |
 | `co2_red` | number | Ambient CO2 red threshold | 800 .. 5000 (ppm) | `1500` |

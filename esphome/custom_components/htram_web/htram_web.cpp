@@ -201,6 +201,7 @@ void HtramWebHandler::handleRequest(AsyncWebServerRequest *request) {
     root["city"] = this->parent_->get_city();
     root["alert_active"] = this->parent_->is_alert_active();
     root["jaam_connected"] = this->parent_->is_jaam_connected();
+    root["dashboard_available"] = false;
     root["free_heap"] = esp_get_free_heap_size();
     root["min_free_heap"] = esp_get_minimum_free_heap_size();
     root["reset_reason"] = (int) esp_reset_reason();
@@ -276,6 +277,10 @@ void HtramWebHandler::handleRequest(AsyncWebServerRequest *request) {
       else if (name == "Хвилина мовчання" || oid == "silence_enabled") root["silence_enabled"] = sw->state;
       else if (name == "LED Auto" || oid == "led_auto" || oid == "switch_led_auto") root["led_auto"] = sw->state;
       else if (name == "Нічний розклад" || oid == "night_mode_enabled") root["night_mode_enabled"] = sw->state;
+      else if (name == "Піксельний дашборд" || oid == "dashboard_pixel") {
+        root["dashboard_available"] = true;
+        root["dashboard_pixel"] = sw->state;
+      }
     }
 
     // Numbers
@@ -412,6 +417,9 @@ void HtramWebHandler::handleRequest(AsyncWebServerRequest *request) {
       bool has_night_mode = !root["night_mode_enabled"].isNull();
       bool night_mode_val = has_night_mode ? root["night_mode_enabled"].as<bool>() : false;
 
+      bool has_dashboard_pixel = !root["dashboard_pixel"].isNull();
+      bool dashboard_pixel_val = has_dashboard_pixel ? root["dashboard_pixel"].as<bool>() : false;
+
       bool has_night_bright = !root["night_brightness"].isNull();
       float night_bright_val = has_night_bright ? root["night_brightness"].as<float>() : 4.0f;
 
@@ -422,7 +430,7 @@ void HtramWebHandler::handleRequest(AsyncWebServerRequest *request) {
       std::string day_start_str = has_day_start ? root["day_start_time"].as<std::string>() : "";
 
       auto *parent = this->parent_;
-      parent->defer_action([parent, reg, lat, lon, city, geo_changed, has_alarm, alarm_val, has_silence, silence_val, has_led_auto, led_auto_val, has_bright, bright_val, has_trim, trim_val, has_co2_y, co2_y_val, has_co2_r, co2_r_val, has_alarm_time, alarm_time_str, has_alarm_days, alarm_days_val, has_night_mode, night_mode_val, has_night_bright, night_bright_val, has_night_start, night_start_str, has_day_start, day_start_str]() {
+      parent->defer_action([parent, reg, lat, lon, city, geo_changed, has_alarm, alarm_val, has_silence, silence_val, has_led_auto, led_auto_val, has_bright, bright_val, has_trim, trim_val, has_co2_y, co2_y_val, has_co2_r, co2_r_val, has_alarm_time, alarm_time_str, has_alarm_days, alarm_days_val, has_night_mode, night_mode_val, has_dashboard_pixel, dashboard_pixel_val, has_night_bright, night_bright_val, has_night_start, night_start_str, has_day_start, day_start_str]() {
         char id_buf[OBJECT_ID_MAX_LEN];
 
         if (geo_changed) {
@@ -446,6 +454,8 @@ void HtramWebHandler::handleRequest(AsyncWebServerRequest *request) {
             if (led_auto_val) sw->turn_on(); else sw->turn_off();
           } else if (has_night_mode && (name == "Нічний розклад" || oid == "night_mode_enabled")) {
             if (night_mode_val) sw->turn_on(); else sw->turn_off();
+          } else if (has_dashboard_pixel && (name == "Піксельний дашборд" || oid == "dashboard_pixel")) {
+            if (dashboard_pixel_val) sw->turn_on(); else sw->turn_off();
           }
         }
 

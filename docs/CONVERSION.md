@@ -16,7 +16,7 @@ make convert
 # або напряму:
 uv run python3 tools/convert.py --all --yes
 # або для конкретного пристрою флоту (напр. кабінет):
-make convert CONFIG=esphome/htram-9436b0.yaml
+make convert CONFIG=esphome/htram-office.yaml
 ```
 
 ---
@@ -184,8 +184,9 @@ GD32 по SWD (`CPUID` через `-M attach`, не зупиняючи прош�
 tools/convert.py --stage esp
 ```
 
-1. Спершу тул компілює повну автономну прошивку [`esphome/htram.yaml`](../esphome/htram.yaml)
-   (або переданий через `--config` іменований конфіг пристрою).
+1. Спершу тул компілює базову прошивку для конверсії
+   [`esphome/htram-base.yaml`](../esphome/htram-base.yaml) (або переданий через
+   `--config` іменований конфіг пристрою).
 2. Далі, якщо SWD уже підключений, `convert.py` **автоматично перезапускає
    живлення ESP32 у режим Download Mode** через регістри GD32 (`swd_wait_for_esp_download_boot()`:
    зупиняє ядро GD32, переводить `PA2`/`PA3` у вхід для уникнення паразитного
@@ -202,11 +203,10 @@ tools/convert.py --stage esp
 Відпаювати дроти після цього етапу **не потрібно** — вони залишаються на місці
 до самого кінця конверсії (`verify`).
 
-> **За замовчуванням шиється повна автономна прошивка (`htram.yaml`).**
-> Вона не потребує Home Assistant, має вбудовану точку доступу `HTRAM Setup`
-> (QR-код на екрані), веб-інтерфейс, підтримку графічних асетів у SPI Flash та
-> 1-клік оновлення з GitHub. Для іменованого пристрою флоту передайте
-> `--config esphome/htram-9436b0.yaml`.
+> **За замовчуванням шиється базова прошивка конверсії (`htram-base.yaml`).**
+> Вона налаштовує мережу та доступ до пристрою без прив'язки до кімнатного
+> профілю. Для одного з шести підтримуваних пристроїв передайте його профіль
+> через `--config`, щоб відразу зберегти правильні ім'я, зону та OTA-образ.
 
 Для нових кімнатних пристроїв із Home Assistant використовуйте відповідний
 профіль, щоб зберегти унікальне ім'я пристрою й отримувати той самий профіль
@@ -218,6 +218,7 @@ make convert CONFIG=esphome/htram-bedroom.yaml
 make convert CONFIG=esphome/htram-office.yaml
 make convert CONFIG=esphome/htram-kids-1.yaml
 make convert CONFIG=esphome/htram-kids-2.yaml
+make convert CONFIG=esphome/htram-403366.yaml
 ```
 
 ### dump — заводський образ GD32 (по SWD)
@@ -291,7 +292,7 @@ ESP знеструмилась разом із єдиним шляхом OTA, і
 ### verify — Wi-Fi, автоматичне завантаження асетів у SPI Flash та від'єднання дротів
 
 Після завершення `flash` GD32 автоматично перезапускається і вмикає живлення
-ESP32 (`PB3=1`, `PF7=1`), яка одразу завантажує прошивку (`esphome/htram.yaml`
+ESP32 (`PB3=1`, `PF7=1`), яка одразу завантажує прошивку (`esphome/htram-base.yaml`
 або обраний `--config`).
 
 1. Якщо Wi-Fi вже прописано у `esphome/secrets.yaml`, пристрій підключається до

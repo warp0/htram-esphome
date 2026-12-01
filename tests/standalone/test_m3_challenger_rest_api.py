@@ -191,6 +191,8 @@ class TestStandaloneWebBridgeCoreEndpoints:
             "led_auto",
             "alert_active",
             "jaam_connected",
+            "dashboard_available",
+            "dashboard_pixel",
         ]
         required_str_fields = [
             "ip",
@@ -213,6 +215,9 @@ class TestStandaloneWebBridgeCoreEndpoints:
         for field in required_str_fields:
             assert field in data, f"Missing string field: {field}"
             assert isinstance(data[field], str), f"Field {field} must be string"
+
+        assert data["dashboard_available"] is True
+        assert data["dashboard_pixel"] is False
 
         assert "alarm_days" in data, "Missing alarm_days field"
         assert isinstance(data["alarm_days"], list), "alarm_days must be a list"
@@ -293,6 +298,16 @@ class TestStandaloneWebBridgeCoreEndpoints:
         assert bridge_server.bridge.entity_states["day_start_time"] == "08:15"
         assert bridge_server.bridge.entity_states["night_brightness"] == 3
 
+        # 7. Select the pixel dashboard
+        status, _, _ = make_request(
+            bridge_server.port,
+            "POST",
+            "/api/settings",
+            {"dashboard_pixel": True},
+        )
+        assert status == 200
+        assert bridge_server.bridge.entity_states["dashboard_pixel"] is True
+
         # Verify state reflected in subsequent GET /api/status
         _, _, status_body = make_request(bridge_server.port, "GET", "/api/status")
         status_data = json.loads(status_body.decode("utf-8"))
@@ -311,6 +326,7 @@ class TestStandaloneWebBridgeCoreEndpoints:
         assert status_data["night_start_time"] == "22:30"
         assert status_data["day_start_time"] == "08:15"
         assert status_data["night_brightness"] == 3
+        assert status_data["dashboard_pixel"] is True
 
     def test_post_api_ota_update_endpoint(self, bridge_server: BridgeServerContext):
         """POST /api/ota_update returns 200 OK with starting_ota result."""
@@ -497,6 +513,8 @@ class TestWebPageHeaderInvariants:
         assert "rng-night-brightness" in html
         assert "inp-night-start" in html
         assert "inp-day-start" in html
+        assert "chk-dashboard-pixel" in html
+        assert "dashboard_pixel" in html
 
 
 # ============================================================================

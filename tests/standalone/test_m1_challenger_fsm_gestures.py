@@ -142,11 +142,12 @@ class TestLifecycleFSMTruthTable:
     def test_reboot_timeout_zero_seconds_in_configs(self):
         """All production configs must specify reboot_timeout: 0s to prevent reboot loops."""
         configs = [
-            REPO_ROOT / "esphome/htram-core.yaml",
-            REPO_ROOT / "esphome/htram.yaml",
-            REPO_ROOT / "esphome/htram-9436b0.yaml",
-            REPO_ROOT / "esphome/htram-954f48.yaml",
-            REPO_ROOT / "esphome/htram-c1da24.yaml",
+            REPO_ROOT / "esphome/htram-403366.yaml",
+            REPO_ROOT / "esphome/htram-kids-1.yaml",
+            REPO_ROOT / "esphome/htram-kids-2.yaml",
+            REPO_ROOT / "esphome/htram-office.yaml",
+            REPO_ROOT / "esphome/htram-bedroom.yaml",
+            REPO_ROOT / "esphome/htram-living.yaml",
         ]
         for cfg in configs:
             content = cfg.read_text(encoding="utf-8")

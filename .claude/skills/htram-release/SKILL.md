@@ -17,7 +17,7 @@ HTRAM is a dual-microcontroller system with external SPI Flash storage. Every pu
 +-----------------------------------------------------------------------------------+
 | GITHUB RELEASE: vX.Y.Z (Cloud Artifact Repository)                                |
 |                                                                                   |
-| 1. htram-standalone.bin      - ESP32 Application Image (ESPHome)                  |
+| 1. Six htram-<device>.bin files - ESP32 Fleet Images (parallel matrix build)      |
 | 2. gd32_firmware.bin         - GD32F150 Coprocessor Firmware (ARM Cortex-M3)      |
 | 3. flash_assets.bin          - 1-Bit Vector Mask Assets Container (SPI Flash)     |
 | 4. *.md5, *.sha256           - Integrity and authenticity checksums               |
@@ -35,7 +35,7 @@ HTRAM is a dual-microcontroller system with external SPI Flash storage. Every pu
 |    - Step B: Stages gd32_firmware.bin into SPI Flash Block 3 & GD32 reboots       |
 |    - Step C: GD32 displays fallback diagnostics screen during blackout            |
 |    - Step D: Validates and writes flash_assets.bin if updated                     |
-|    - Step E: Streams htram-standalone.bin to inactive ESP32 OTA partition         |
+|    - Step E: Streams the matching htram-<device>.bin to the inactive OTA partition |
 |    - Step F: ESP32 reboots into new firmware, restores Wi-Fi & confirms boot      |
 +-----------------------------------------------------------------------------------+
 ```
@@ -123,7 +123,7 @@ make test
 
 1. **Commit changes on the feature or fix branch**:
    ```bash
-   git add esphome/htram-core.yaml esphome/htram.yaml firmware/gd32/inc/protocol.h docs/RELEASE_NOTES_v2.1.3.md
+   git add esphome/ firmware/gd32/inc/protocol.h docs/RELEASE_NOTES_v2.1.3.md
    git commit -m "feat(scope): concise description of changes (v2.1.3)"
    ```
 
@@ -169,8 +169,8 @@ sequenceDiagram
         GD32_CI->>Rel: Attach gd32_firmware.bin & flash_assets.bin
     and Track 1: ESPHome Build
         ESP_CI->>ESP_CI: make lint & make test
-        ESP_CI->>ESP_CI: esphome compile htram-standalone.bin
-        ESP_CI->>Rel: Attach htram-standalone.bin & publish release notes
+        ESP_CI->>ESP_CI: Build six ESP32 profiles in parallel
+        ESP_CI->>Rel: Attach fleet images + GD32/assets & publish release notes
     end
 
     Rel-->>Dev: /releases/latest returns new version v2.1.3
@@ -207,7 +207,9 @@ with urllib.request.urlopen(req) as resp:
 ```
 
 Mandatory artifacts that MUST be present:
-- `htram-standalone.bin` (~1.4 MB) + checksums (`.md5`, `.sha256`)
+- `htram-403366.bin`, `htram-kids-1.bin`, `htram-kids-2.bin`,
+  `htram-office.bin`, `htram-bedroom.bin`, `htram-living.bin` with checksums
+  (`.md5`, `.sha256`)
 - `gd32_firmware.bin` (~16 KB) + checksums (`.md5`, `.sha256`)
 - `flash_assets.bin` (~20 KB) + checksums (`.md5`, `.sha256`)
 
@@ -226,7 +228,7 @@ Once the GitHub release is published:
    - ESP32 saves active Wi-Fi credentials to NVS partition `htram_wifi_perm_v1`.
    - ESP32 streams `gd32_firmware.bin` to SPI Flash Staging Slot (`0x030000`).
    - GD32 flashes itself and displays the readable diagnostic fallback screen.
-   - ESP32 downloads `htram-standalone.bin`, verifies MD5, flashes to inactive partition, and reboots.
+   - ESP32 downloads its matching `htram-<device>.bin`, verifies MD5, flashes to inactive partition, and reboots.
    - ESP32 boots up, restores Wi-Fi from NVS, takes over the display, and issues `CMD_TYPE_FLASH_CONFIRM_BOOT`.
 
 ---

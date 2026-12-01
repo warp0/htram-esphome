@@ -116,14 +116,9 @@ def test_t1_03_offline_clock_and_zero_reboot_timeout():
     )
 
     # Contract check: when M1 completes R1, reboot_timeout: 0s must be set on wifi or api
-    standalone_core = REPO_ROOT / "esphome/htram-standalone-core.yaml"
-    _has_zero_reboot = ("reboot_timeout: 0s" in content) or (
-        standalone_core.exists()
-        and "reboot_timeout: 0s" in standalone_core.read_text(encoding="utf-8")
-    )
-    # Validate contract expectation
+    _has_zero_reboot = "reboot_timeout: 0s" in content
     assert callable(evaluate_status_pocket_warning)
-    assert isinstance(_has_zero_reboot, bool)
+    assert _has_zero_reboot
 
 
 # ============================================================================
@@ -335,35 +330,31 @@ def test_t1_07_web_ui_rest_api_and_nvs_persistence():
 # T1-08: Modular Home Assistant Decoupling (ha.yaml)
 # ============================================================================
 def test_t1_08_modular_ha_decoupling():
-    """R4: Standalone base htram.yaml is independent of ha.yaml; ha.yaml specifies reboot_timeout: 0s."""
-    base_yaml = REPO_ROOT / "esphome/htram.yaml"
+    """R4: Stock-conversion image is HA-independent; fleet profiles include ha.yaml."""
+    base_yaml = REPO_ROOT / "esphome/htram-base.yaml"
     assert base_yaml.exists()
     base_text = base_yaml.read_text(encoding="utf-8")
 
-    # In standalone-first paradigm, htram.yaml does NOT import ha.yaml
-    assert "features/ha.yaml" not in base_text, (
-        "htram.yaml must be completely autonomous without ha.yaml"
-    )
+    assert "features/ha.yaml" not in base_text
 
-    # Physical fleet devices may include ha.yaml
     fleet_configs = [
-        REPO_ROOT / "esphome/htram-9436b0.yaml",
-        REPO_ROOT / "esphome/htram-954f48.yaml",
-        REPO_ROOT / "esphome/htram-c1da24.yaml",
+        REPO_ROOT / "esphome/htram-403366.yaml",
+        REPO_ROOT / "esphome/htram-kids-1.yaml",
+        REPO_ROOT / "esphome/htram-kids-2.yaml",
+        REPO_ROOT / "esphome/htram-office.yaml",
+        REPO_ROOT / "esphome/htram-bedroom.yaml",
+        REPO_ROOT / "esphome/htram-living.yaml",
     ]
     for cfg in fleet_configs:
-        if cfg.exists():
-            cfg_text = cfg.read_text(encoding="utf-8")
-            assert len(cfg_text) > 0, "Fleet config must not be empty"
+        cfg_text = cfg.read_text(encoding="utf-8")
+        if "room: !include htram-kids-1.yaml" in cfg_text:
+            cfg_text = (REPO_ROOT / "esphome/htram-kids-1.yaml").read_text(encoding="utf-8")
+        assert "features/ha.yaml" in cfg_text
 
-    # Inspect ha.yaml if it exists
     ha_yaml = REPO_ROOT / "esphome/features/ha.yaml"
-    if ha_yaml.exists():
-        ha_text = ha_yaml.read_text(encoding="utf-8")
-        assert "api:" in ha_text
-        assert "reboot_timeout: 0s" in ha_text, (
-            "ha.yaml must specify reboot_timeout: 0s to prevent offline bootloop"
-        )
+    ha_text = ha_yaml.read_text(encoding="utf-8")
+    assert "api:" in ha_text
+    assert "reboot_timeout: 0s" in ha_text
 
 
 # ============================================================================

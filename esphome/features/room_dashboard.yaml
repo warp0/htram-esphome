@@ -1,6 +1,6 @@
 # HTRAM Feature: Room Dashboard
 #
-# Main face with temperature, relative humidity, CO2, and the active JAAM alert status.
+# Main face with temperature, relative humidity, CO2, and connection status.
 
 substitutions:
   dashboard_temp_color: "0xFF9F43"
@@ -14,6 +14,23 @@ globals:
     type: int
     restore_value: false
     initial_value: "-1"
+  - id: dashboard_pixel_active
+    type: bool
+    restore_value: true
+    initial_value: "${dashboard_pixel}"
+
+switch:
+  - platform: template
+    name: "Піксельний дашборд"
+    id: dashboard_pixel_mode
+    icon: "mdi:view-dashboard-variant"
+    lambda: return id(dashboard_pixel_active);
+    turn_on_action:
+      - lambda: id(dashboard_pixel_active) = true;
+      - script.execute: apply_room_dashboard_style
+    turn_off_action:
+      - lambda: id(dashboard_pixel_active) = false;
+      - script.execute: apply_room_dashboard_style
 
 image:
   - platform: file
@@ -27,18 +44,6 @@ image:
   - platform: file
     file: "images/co2_leaf_mask.png"
     id: dashboard_co2_leaf
-    type: BINARY
-  - platform: file
-    file: "images/dashboard_drone_icon_mask.png"
-    id: dashboard_drone_icon
-    type: BINARY
-  - platform: file
-    file: "images/dashboard_missile_icon_mask.png"
-    id: dashboard_missile_icon
-    type: BINARY
-  - platform: file
-    file: "images/dashboard_alert_icon_mask.png"
-    id: dashboard_alert_icon
     type: BINARY
   - platform: file
     file: "images/dashboard_wifi_mask.png"
@@ -87,7 +92,7 @@ esphome:
       then:
         - lambda: |-
             if (${dashboard_mode} && id(face_state) == 0) {
-              if (${dashboard_pixel}) {
+              if (id(dashboard_pixel_active)) {
                 lv_obj_add_flag(id(ui_room_dashboard), LV_OBJ_FLAG_HIDDEN);
                 lv_obj_remove_flag(id(ui_room_dashboard_pixel), LV_OBJ_FLAG_HIDDEN);
               } else {
@@ -114,43 +119,51 @@ lvgl:
         clickable: false
         hidden: true
         widgets:
+          - label:
+              id: ui_dashboard_clock
+              align: top_left
+              x: 30
+              y: 15
+              text: "--:--"
+              text_font: font_dashboard_value
+              text_color: 0xDCE6E8
           - image:
               id: ui_dashboard_wifi_icon
               align: top_left
-              x: 46
-              y: 9
+              x: 110
+              y: 22
               src: dashboard_wifi
               image_recolor: ${dashboard_co2_green}
               image_recolor_opa: 100%
           - image:
               id: ui_dashboard_internet_icon
               align: top_left
-              x: 78
-              y: 9
+              x: 130
+              y: 22
               src: dashboard_internet
               image_recolor: ${dashboard_co2_green}
               image_recolor_opa: 100%
           - image:
               id: ui_dashboard_jaam_icon
               align: top_left
-              x: 110
-              y: 9
+              x: 150
+              y: 20
               src: dashboard_jaam
               image_recolor: ${dashboard_co2_green}
               image_recolor_opa: 100%
           - image:
               id: ui_dashboard_battery_frame
               align: top_left
-              x: 140
-              y: 10
+              x: 172
+              y: 23
               src: dashboard_battery
               image_recolor: 0x647681
               image_recolor_opa: 100%
           - obj:
               id: ui_dashboard_battery_fill
               align: top_left
-              x: 143
-              y: 14
+              x: 175
+              y: 27
               width: 12
               height: 4
               radius: 1
@@ -163,206 +176,141 @@ lvgl:
           - image:
               id: ui_dashboard_usb_icon
               align: top_left
-              x: 174
-              y: 9
+              x: 202
+              y: 22
               src: dashboard_usb
               image_recolor: 0x647681
               image_recolor_opa: 100%
           - obj:
               align: top_left
-              x: 30
-              y: 30
-              width: 180
-              height: 44
-              radius: 8
+              x: 28
+              y: 58
+              width: 88
+              height: 55
+              radius: 11
               bg_color: 0x0B1118
               bg_opa: cover
               border_width: 1
-              border_color: 0x1B2A31
+              border_color: 0x24343D
               pad_all: 0
               scrollable: false
               clickable: false
           - image:
               id: ui_dashboard_thermometer
               align: top_left
-              x: 48
-              y: 37
+              x: 34
+              y: 69
               src: dashboard_thermometer
               image_recolor: ${dashboard_temp_color}
               image_recolor_opa: 100%
           - label:
               id: ui_dashboard_temp_label
               align: top_left
-              x: 82
-              y: 31
+              x: 54
+              y: 62
               text: "TEMP"
               text_font: font_dashboard_label
               text_color: 0x647681
           - label:
               id: ui_dashboard_temp_value
               align: top_left
-              x: 82
-              y: 45
-              text: "--.-°C"
-              text_font: font_dashboard_value
+              x: 54
+              y: 78
+              text: "--.-°"
+              text_font: font_msg
               text_color: ${dashboard_temp_color}
 
           - obj:
               align: top_left
-              x: 30
-              y: 79
-              width: 180
-              height: 44
-              radius: 8
+              x: 124
+              y: 58
+              width: 88
+              height: 55
+              radius: 11
               bg_color: 0x0B1118
               bg_opa: cover
               border_width: 1
-              border_color: 0x1B2A31
+              border_color: 0x24343D
               pad_all: 0
               scrollable: false
               clickable: false
           - image:
               id: ui_dashboard_humidity_drop
               align: top_left
-              x: 45
-              y: 87
+              x: 130
+              y: 69
               src: dashboard_humidity_drop
               image_recolor: ${dashboard_humidity_color}
               image_recolor_opa: 100%
           - label:
               id: ui_dashboard_humidity_label
               align: top_left
-              x: 82
-              y: 80
+              x: 155
+              y: 62
               text: "RH"
               text_font: font_dashboard_label
               text_color: 0x647681
           - label:
               id: ui_dashboard_humidity_value
               align: top_left
-              x: 82
-              y: 94
+              x: 157
+              y: 78
               text: "--%"
-              text_font: font_dashboard_value
+              text_font: font_msg
               text_color: ${dashboard_humidity_color}
 
           - obj:
               align: top_left
-              x: 30
-              y: 128
-              width: 180
-              height: 44
-              radius: 8
+              x: 24
+              y: 118
+              width: 192
+              height: 80
+              radius: 14
               bg_color: 0x0B1118
               bg_opa: cover
               border_width: 1
-              border_color: 0x1B2A31
+              border_color: 0x24343D
               pad_all: 0
               scrollable: false
               clickable: false
           - label:
               id: ui_dashboard_co2_label
               align: top_left
-              x: 82
-              y: 129
+              x: 78
+              y: 134
               text: "CO2"
               text_font: font_dashboard_label
               text_color: 0x647681
           - label:
               id: ui_dashboard_co2_value
               align: top_left
-              x: 82
-              y: 143
+              x: 78
+              y: 151
               text: "---- ppm"
               text_font: font_dashboard_value
               text_color: ${dashboard_co2_green}
           - image:
               id: ui_dashboard_co2_leaf
               align: top_left
-              x: 39
-              y: 136
+              x: 36
+              y: 143
               src: dashboard_co2_leaf
               image_recolor: ${dashboard_co2_green}
               image_recolor_opa: 100%
-
           - obj:
+              id: ui_dashboard_co2_bar
               align: top_left
-              x: 30
-              y: 177
-              width: 180
-              height: 48
-              radius: 8
-              bg_color: 0x0B1118
-              bg_opa: cover
-              border_width: 1
-              border_color: 0x1B2A31
-              pad_all: 0
-              scrollable: false
-              clickable: false
-          - label:
-              id: ui_dashboard_alert_title
-              align: top_left
-              x: 82
-              y: 180
-              text: "AIR RAID"
-              text_font: font_dashboard_label
-              text_color: 0x647681
-          - image:
-              id: ui_dashboard_drone_icon
-              align: top_left
-              x: 36
-              y: 185
-              src: dashboard_drone_icon
-              image_recolor: ${dashboard_co2_yellow}
-              image_recolor_opa: 100%
-              hidden: true
-          - image:
-              id: ui_dashboard_missile_icon
-              align: top_left
-              x: 42
-              y: 185
-              src: dashboard_missile_icon
-              image_recolor: ${dashboard_co2_red}
-              image_recolor_opa: 100%
-              hidden: true
-          - image:
-              id: ui_dashboard_alert_icon
-              align: top_left
-              x: 40
-              y: 185
-              src: dashboard_alert_icon
-              image_recolor: ${dashboard_co2_red}
-              image_recolor_opa: 100%
-              hidden: true
-          - obj:
-              id: ui_dashboard_status_badge
-              align: top_left
-              x: 41
-              y: 185
-              width: 32
-              height: 32
-              radius: 4
+              x: 24
+              y: 208
+              width: 192
+              height: 5
+              radius: 2
               bg_color: ${dashboard_co2_green}
               bg_opa: cover
               border_width: 0
               pad_all: 0
               scrollable: false
               clickable: false
-              widgets:
-                - label:
-                    id: ui_dashboard_status_check
-                    align: center
-                    text: "✓"
-                    text_font: font_dashboard_status_icon
-                    text_color: 0x000000
-          - label:
-              id: ui_dashboard_status
-              align: top_left
-              x: 82
-              y: 194
-              text: "NO ALERT"
-              text_font: font_dashboard_status
-              text_color: ${dashboard_co2_green}
 
     - obj:
         id: ui_room_dashboard_pixel
@@ -511,6 +459,29 @@ lvgl:
               long_mode: CLIP
 
 script:
+  - id: apply_room_dashboard_style
+    mode: restart
+    then:
+      - lambda: |-
+          if (!${dashboard_mode} || id(htram_arbiter_hub)->get_screen_mode() != 0 ||
+              id(face_state) != 0) return;
+
+          const bool show_pixel = id(dashboard_pixel_active);
+          const bool classic_hidden =
+              lv_obj_has_flag(id(ui_room_dashboard), LV_OBJ_FLAG_HIDDEN);
+          const bool pixel_hidden =
+              lv_obj_has_flag(id(ui_room_dashboard_pixel), LV_OBJ_FLAG_HIDDEN);
+          if (classic_hidden == show_pixel && pixel_hidden == !show_pixel) return;
+
+          if (show_pixel) {
+            lv_obj_add_flag(id(ui_room_dashboard), LV_OBJ_FLAG_HIDDEN);
+            lv_obj_remove_flag(id(ui_room_dashboard_pixel), LV_OBJ_FLAG_HIDDEN);
+          } else {
+            lv_obj_remove_flag(id(ui_room_dashboard), LV_OBJ_FLAG_HIDDEN);
+            lv_obj_add_flag(id(ui_room_dashboard_pixel), LV_OBJ_FLAG_HIDDEN);
+          }
+          lv_obj_invalidate(id(ui_root));
+
   - id: initialize_room_dashboard
     mode: restart
     then:
@@ -522,7 +493,7 @@ script:
                      id(htram_arbiter_hub)->get_screen_mode() == 0;
           then:
             - lambda: |-
-                if (${dashboard_pixel}) {
+                if (id(dashboard_pixel_active)) {
                   lv_obj_add_flag(id(ui_room_dashboard), LV_OBJ_FLAG_HIDDEN);
                   lv_obj_remove_flag(id(ui_room_dashboard_pixel), LV_OBJ_FLAG_HIDDEN);
                 } else {
@@ -556,10 +527,14 @@ script:
           if (now.is_valid()) {
             char clock_text[6];
             snprintf(clock_text, sizeof(clock_text), "%02d:%02d", now.hour, now.minute);
+            set_text(id(ui_dashboard_clock), clock_text);
             set_text(id(ui_dashboard_pixel_clock), clock_text);
             lv_obj_set_style_text_color(id(ui_dashboard_pixel_clock), lv_color_hex(0xFFFFFF),
                                         LV_PART_MAIN);
           } else {
+            set_text(id(ui_dashboard_clock), "--:--");
+            lv_obj_set_style_text_color(id(ui_dashboard_clock), lv_color_hex(0x647681),
+                                        LV_PART_MAIN);
             set_text(id(ui_dashboard_pixel_clock), "--:--");
             lv_obj_set_style_text_color(id(ui_dashboard_pixel_clock), lv_color_hex(0x647681),
                                         LV_PART_MAIN);
@@ -567,10 +542,10 @@ script:
 
           char value[24];
           if (isnan(id(sensor_temp).state)) {
-            set_text(id(ui_dashboard_temp_value), "--.-°C");
+            set_text(id(ui_dashboard_temp_value), "--.-°");
             set_text(id(ui_dashboard_pixel_temp), "--.-°");
           } else {
-            snprintf(value, sizeof(value), "%.1f°C", id(sensor_temp).state);
+            snprintf(value, sizeof(value), "%.1f°", id(sensor_temp).state);
             set_text(id(ui_dashboard_temp_value), value);
             snprintf(value, sizeof(value), "%.1f°", id(sensor_temp).state);
             set_text(id(ui_dashboard_pixel_temp), value);
@@ -592,6 +567,8 @@ script:
                                            lv_color_hex(${dashboard_co2_green}), LV_PART_MAIN);
             lv_obj_set_style_text_color(id(ui_dashboard_co2_value),
                                         lv_color_hex(${dashboard_co2_green}), LV_PART_MAIN);
+            lv_obj_set_style_bg_color(id(ui_dashboard_co2_bar),
+                                      lv_color_hex(${dashboard_co2_green}), LV_PART_MAIN);
             lv_obj_set_style_text_color(id(ui_dashboard_pixel_co2_value),
                                         lv_color_hex(0xFFFFFF), LV_PART_MAIN);
             lv_obj_set_style_bg_color(id(ui_dashboard_pixel_co2_bar),
@@ -614,6 +591,8 @@ script:
                                            lv_color_hex(color), LV_PART_MAIN);
             lv_obj_set_style_text_color(id(ui_dashboard_co2_value),
                                         lv_color_hex(color), LV_PART_MAIN);
+            lv_obj_set_style_bg_color(id(ui_dashboard_co2_bar),
+                                      lv_color_hex(color), LV_PART_MAIN);
             lv_obj_set_style_text_color(id(ui_dashboard_pixel_co2_value),
                                         lv_color_hex(0xFFFFFF), LV_PART_MAIN);
             lv_obj_set_style_bg_color(id(ui_dashboard_pixel_co2_bar),
@@ -624,16 +603,11 @@ script:
     then:
       - lambda: |-
           const bool active = id(system_alert_active);
-          const char *text = active ? "ALERT" : "NO ALERT";
           const int indicator_mode = id(dashboard_sim_indicator_mode);
           const uint32_t inactive_color = 0x647681;
           const bool uav_threat = id(alert_drone) || id(alert_recon) || id(alert_yellow);
           const bool missile_threat = id(alert_missile) || id(alert_ballistic) ||
                                       id(alert_kab) || id(jaam)->is_red();
-          const uint32_t color = !active ? ${dashboard_co2_green} :
-                                 (uav_threat && !missile_threat
-                                      ? ${dashboard_co2_yellow}
-                                      : ${dashboard_co2_red});
           #ifdef USE_WIFI
           const bool real_wifi_connected = wifi::global_wifi_component != nullptr &&
                                            wifi::global_wifi_component->is_connected();
@@ -651,6 +625,11 @@ script:
           const bool jaam_connected = indicator_mode < 0
                                           ? wifi_connected && id(jaam)->connected()
                                           : indicator_mode == 1;
+          const uint32_t jaam_icon_color = !active
+                                               ? (jaam_connected ? ${dashboard_co2_green} : inactive_color)
+                                               : (uav_threat && !missile_threat
+                                                      ? ${dashboard_co2_yellow}
+                                                      : ${dashboard_co2_red});
           const float battery_level = indicator_mode == 1 ? 100.0f :
                                       (indicator_mode == 0 ? NAN : id(sensor_batt_level).state);
           const bool usb_powered = indicator_mode < 0 ? id(sensor_usb).state
@@ -665,7 +644,7 @@ script:
                                          lv_color_hex(internet_connected ? ${dashboard_co2_green} : inactive_color),
                                          LV_PART_MAIN);
           lv_obj_set_style_image_recolor(id(ui_dashboard_jaam_icon),
-                                         lv_color_hex(jaam_connected ? ${dashboard_co2_green} : inactive_color),
+                                         lv_color_hex(jaam_icon_color),
                                          LV_PART_MAIN);
           lv_obj_set_style_image_recolor(id(ui_dashboard_usb_icon),
                                          lv_color_hex(usb_powered ? ${dashboard_co2_green} : inactive_color),
@@ -694,30 +673,6 @@ script:
                                       lv_color_hex(battery_color), LV_PART_MAIN);
             lv_obj_set_style_bg_color(id(ui_dashboard_pixel_battery_fill),
                                       lv_color_hex(0xFFFFFF), LV_PART_MAIN);
-          }
-          lv_label_set_text(id(ui_dashboard_status), text);
-          lv_obj_set_style_text_color(id(ui_dashboard_status), lv_color_hex(color), LV_PART_MAIN);
-          if (active) {
-            lv_obj_add_flag(id(ui_dashboard_status_badge), LV_OBJ_FLAG_HIDDEN);
-          } else {
-            lv_obj_remove_flag(id(ui_dashboard_status_badge), LV_OBJ_FLAG_HIDDEN);
-          }
-          if (active && uav_threat && !missile_threat) {
-            lv_obj_remove_flag(id(ui_dashboard_drone_icon), LV_OBJ_FLAG_HIDDEN);
-            lv_obj_add_flag(id(ui_dashboard_missile_icon), LV_OBJ_FLAG_HIDDEN);
-            lv_obj_add_flag(id(ui_dashboard_alert_icon), LV_OBJ_FLAG_HIDDEN);
-          } else if (active && missile_threat) {
-            lv_obj_add_flag(id(ui_dashboard_drone_icon), LV_OBJ_FLAG_HIDDEN);
-            lv_obj_remove_flag(id(ui_dashboard_missile_icon), LV_OBJ_FLAG_HIDDEN);
-            lv_obj_add_flag(id(ui_dashboard_alert_icon), LV_OBJ_FLAG_HIDDEN);
-          } else if (active) {
-            lv_obj_add_flag(id(ui_dashboard_drone_icon), LV_OBJ_FLAG_HIDDEN);
-            lv_obj_add_flag(id(ui_dashboard_missile_icon), LV_OBJ_FLAG_HIDDEN);
-            lv_obj_remove_flag(id(ui_dashboard_alert_icon), LV_OBJ_FLAG_HIDDEN);
-          } else {
-            lv_obj_add_flag(id(ui_dashboard_drone_icon), LV_OBJ_FLAG_HIDDEN);
-            lv_obj_add_flag(id(ui_dashboard_missile_icon), LV_OBJ_FLAG_HIDDEN);
-            lv_obj_add_flag(id(ui_dashboard_alert_icon), LV_OBJ_FLAG_HIDDEN);
           }
           if (!active) {
             lv_obj_remove_flag(id(ui_dashboard_pixel_alert), LV_OBJ_FLAG_HIDDEN);
@@ -752,7 +707,7 @@ script:
       - lambda: |-
           if (!${dashboard_mode}) return;
           if (face == 0) {
-            if (${dashboard_pixel}) {
+            if (id(dashboard_pixel_active)) {
               lv_obj_add_flag(id(ui_room_dashboard), LV_OBJ_FLAG_HIDDEN);
               lv_obj_remove_flag(id(ui_room_dashboard_pixel), LV_OBJ_FLAG_HIDDEN);
             } else {
@@ -774,6 +729,7 @@ script:
 interval:
   - interval: 1s
     then:
+      - script.execute: apply_room_dashboard_style
       - script.execute: refresh_room_dashboard
 
   - interval: 5s

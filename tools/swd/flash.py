@@ -6,11 +6,11 @@ SRAM-resident streaming programmer (flash_writer.c), OR via OTA through the ESP3
 Run with the repo venv python:
   .venv/bin/python tools/swd/flash.py                    # flash our firmware (build/gd32_firmware.bin)
   .venv/bin/python tools/swd/flash.py --factory          # restore the factory dump (gd32_flash.bin)
-  .venv/bin/python tools/swd/flash.py --ota 192.168.0.78 # flash via OTA over ESP32 HTTP
+  .venv/bin/python tools/swd/flash.py --ota office       # flash via OTA over ESP32 HTTP
 
-The ESP config sets name_add_mac_suffix, so the node announces itself with the
-MAC suffix -- "htram-9436b0.local" for the unit this was developed on, never a
-plain "htram.local".
+Some ESPHome profiles set name_add_mac_suffix, so the node hostname may include
+the last three bytes of its MAC address. Fleet aliases are resolved by
+tools/device.py and the Makefile.
 """
 
 import argparse
@@ -575,7 +575,7 @@ def main() -> int:
     ap.add_argument("--port", default="/dev/ttyACM0", help="UART bridge port (for SWD)")
     ap.add_argument(
         "--ota",
-        help="IP or hostname of ESP32 for OTA flashing (e.g. 192.168.0.78 or htram-9436b0.local)",
+        help="IP or hostname of ESP32 for OTA flashing (e.g. office or 192.168.0.90)",
     )
     ap.add_argument("--user", help="web_server username (default: from esphome/secrets.yaml)")
     ap.add_argument("--password", help="web_server password (default: from esphome/secrets.yaml)")

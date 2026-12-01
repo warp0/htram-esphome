@@ -20,20 +20,17 @@ SECRETS_FILE = REPO_ROOT / "esphome" / "secrets.yaml"
 
 DEVICE_ALIASES = {
     "office": "192.168.0.90",
-    "кабінет": "192.168.0.90",
-    "9436b0": "192.168.0.90",
-    "htram-9436b0": "192.168.0.90",
-    "11514c": "192.168.0.90",
-    "htram-11514c": "192.168.0.90",
+    "htram-office": "192.168.0.90",
     "bedroom": "192.168.0.159",
-    "спальня": "192.168.0.159",
-    "954f48": "192.168.0.159",
-    "htram-954f48": "192.168.0.159",
+    "htram-bedroom": "192.168.0.159",
     "living": "192.168.0.185",
-    "livingroom": "192.168.0.185",
-    "вітальня": "192.168.0.185",
-    "c1da24": "192.168.0.185",
-    "htram-c1da24": "192.168.0.185",
+    "htram-living": "192.168.0.185",
+    "kids-1": "htram-kids-1.local",
+    "htram-kids-1": "htram-kids-1.local",
+    "kids-2": "htram-kids-2.local",
+    "htram-kids-2": "htram-kids-2.local",
+    "403366": "htram-403366.local",
+    "htram-403366": "htram-403366.local",
 }
 
 

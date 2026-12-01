@@ -310,15 +310,20 @@ def test_t5_04_missing_ha_connection_with_fleet_profile():
     )
 
     fleet_configs = [
-        "esphome/htram-9436b0.yaml",
-        "esphome/htram-954f48.yaml",
-        "esphome/htram-c1da24.yaml",
+        "esphome/htram-403366.yaml",
+        "esphome/htram-kids-1.yaml",
+        "esphome/htram-kids-2.yaml",
+        "esphome/htram-office.yaml",
+        "esphome/htram-bedroom.yaml",
+        "esphome/htram-living.yaml",
     ]
 
     for rel_path in fleet_configs:
         cfg_path = REPO_ROOT / rel_path
         assert cfg_path.exists(), f"Fleet config {rel_path} must exist"
         cfg_content = cfg_path.read_text(encoding="utf-8")
+        if "room: !include htram-kids-1.yaml" in cfg_content:
+            cfg_content = (REPO_ROOT / "esphome/htram-kids-1.yaml").read_text(encoding="utf-8")
 
         # Verify package inclusions
         assert "packages:" in cfg_content

@@ -197,7 +197,7 @@ def test_stage_esp_restores_normal_boot_on_failure_and_cmd_all_live_stages(tmp_p
     stage_names = [name for name, _, _ in convert.STAGES]
     assert stage_names == ["prep", "probe", "esp", "dump", "unlock", "flash", "verify"]
 
-    fake_yaml = tmp_path / "esphome" / "htram.yaml"
+    fake_yaml = tmp_path / "esphome" / "htram-base.yaml"
     fake_yaml.parent.mkdir(exist_ok=True)
     fake_yaml.write_text("substitutions:\n  name: htram\n")
     fake_img = tmp_path / "firmware.factory.bin"
@@ -270,17 +270,17 @@ def test_stage_esp_restores_normal_boot_on_failure_and_cmd_all_live_stages(tmp_p
 
 
 def test_config_node_info_and_swd_auto_download_mode() -> None:
-    assert convert._config_node_info(convert.REPO_ROOT / "esphome" / "htram.yaml") == (
-        "htram",
-        False,
-    )
-    assert convert._config_node_info(convert.REPO_ROOT / "esphome" / "htram-9436b0.yaml") == (
-        "htram-9436b0",
-        False,
-    )
     assert convert._config_node_info(convert.REPO_ROOT / "esphome" / "htram-base.yaml") == (
         "htram",
         True,
+    )
+    assert convert._config_node_info(convert.REPO_ROOT / "esphome" / "htram-office.yaml") == (
+        "htram-office",
+        False,
+    )
+    assert convert._config_node_info(convert.REPO_ROOT / "esphome" / "htram-403366.yaml") == (
+        "htram-403366",
+        False,
     )
 
     writes: list[tuple[int, int]] = []

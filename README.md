@@ -28,8 +28,9 @@ owns the sensors, the panel and the buttons.
   dedicated icons for threat types (missiles, drones, ballistic, guided aerial
   bombs / KAB, reconnaissance UAVs) and plays RTTTL audio alerts. Data:
   [JAAM (jaam.net.ua)](https://jaam.net.ua).
-- **Five room profiles**: Living room, bedroom, office, kids' room 1 and kids'
-  room 2. Each has a room-specific Home Assistant identity and OTA image.
+- **Six device profiles**: Living room, bedroom, office, kids' room 1, kids'
+  room 2, and `htram-403366`. Each has a device-specific Home Assistant
+  identity and OTA image.
 - **Room-aware OTA from this fork**: Each profile downloads its matching ESP32
   binary from the public `warp0/htram-esphome` GitHub Release; GD32 firmware
   and SPI Flash assets are shared across rooms.
@@ -67,16 +68,17 @@ Once converted, both chips update over the air:
 ```bash
 uv sync
 cp esphome/secrets.yaml.example esphome/secrets.yaml   # fill it in
-uv run esphome run esphome/htram.yaml
+uv run esphome run esphome/htram-office.yaml
 ```
 
-For a room-specific build, use one of:
-`esphome/htram-living.yaml`, `esphome/htram-bedroom.yaml`,
-`esphome/htram-office.yaml`, `esphome/htram-kids-1.yaml`, or
-`esphome/htram-kids-2.yaml`. The `esphome/htram-403366.yaml` profile
-inherits the kids' room 1 configuration with its own device identity.
-GitHub Releases publish a matching
-`htram-<room>.bin` for each profile so one-click OTA preserves its room identity.
+The six supported profiles are `esphome/htram-403366.yaml`,
+`esphome/htram-kids-1.yaml`, `esphome/htram-kids-2.yaml`,
+`esphome/htram-office.yaml`, `esphome/htram-bedroom.yaml`, and
+`esphome/htram-living.yaml`. The `htram-403366` profile inherits the kids' room
+1 configuration with its own device identity. GitHub Releases publish a
+matching `htram-<device>.bin` for each profile so one-click OTA preserves its
+device identity. The minimal stock-conversion configuration remains
+`esphome/htram-base.yaml`.
 
 To preview the room dashboard without an ESP32 or Pico, install Docker and run
 `make preview-dashboard-docker`. The `Dockerfile.sim` image keeps Python and
