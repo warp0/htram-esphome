@@ -37,6 +37,17 @@ def test_esphome_config_validity(config_rel_path):
     assert "Configuration is valid!" in output
 
 
+def test_prod_profile_includes_shared_room_features():
+    config = (REPO_ROOT / "esphome" / "htram-prod.yaml").read_text(encoding="utf-8")
+    assert "core: !include htram-core.yaml" in config
+    assert "dashboard: !include features/room_dashboard.yaml" in config
+    assert "alert: !include features/alert.yaml" in config
+    assert "alarm: !include features/alarm.yaml" in config
+    assert "timer: !include features/timer.yaml" in config
+    assert "ha: !include features/ha.yaml" in config
+    assert "silence: !include" not in config
+
+
 @pytest.mark.parametrize(
     ("config_name", "firmware_asset"),
     [
@@ -50,10 +61,7 @@ def test_esphome_config_validity(config_rel_path):
 def test_room_profiles_keep_room_specific_ota_identity(config_name, firmware_asset):
     config = (REPO_ROOT / "esphome" / config_name).read_text(encoding="utf-8")
     assert f'ota_firmware_asset: "{firmware_asset}"' in config
-    assert "dashboard: !include features/room_dashboard.yaml" in config
-    assert "alert: !include features/alert.yaml" in config
-    assert "alarm: !include features/alarm.yaml" in config
-    assert "ha: !include features/ha.yaml" in config
+    assert "prod: !include htram-prod.yaml" in config
     assert "silence: !include" not in config
 
 
@@ -63,14 +71,13 @@ def test_base_profile_does_not_import_optional_ha_feature():
     assert "name_add_mac_suffix: true" in config
 
 
-def test_403366_inherits_kids_1_with_its_own_identity():
+def test_403366_inherits_prod_with_its_own_identity():
     config = (REPO_ROOT / "esphome" / "htram-403366.yaml").read_text(encoding="utf-8")
     assert "name: htram-403366" in config
+    assert 'area: "Дитяча 1"' in config
+    assert 'dashboard_pixel: "true"' in config
     assert 'ota_firmware_asset: "htram-403366.bin"' in config
-    assert "room: !include htram-kids-1.yaml" in config
-    kids_1 = (REPO_ROOT / "esphome" / "htram-kids-1.yaml").read_text(encoding="utf-8")
-    assert "dashboard: !include features/room_dashboard.yaml" in kids_1
-    assert "ha: !include features/ha.yaml" in kids_1
+    assert "prod: !include htram-prod.yaml" in config
 
 
 def test_retired_device_configs_are_removed():
